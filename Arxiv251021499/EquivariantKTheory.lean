@@ -4373,16 +4373,16 @@ noncomputable instance fixedPtFintype (X : Type*) {G : Type*} [Group G] [Fintype
   let dec : DecidablePred (fun x : X => a • x = x) := Classical.decPred _
   @Subtype.fintype X (fun x => a • x = x) dec inferInstance
 
-/-- Action of `Z_G(a)` on the fixed-point set `X^a`. -/
-instance centralizerFixedPtAction (G X : Type*) [Group G] [MulAction G X] (a : G) :
-    MulAction ↥(Centralizer G a) (FixedPt X a) where
-  smul k x :=
-    ⟨k.1 • x.1,
-      ((mul_smul a k.1 x.1).symm.trans
-        ((congrArg (· • x.1) (Subgroup.mem_centralizer_iff.mp k.2 a rfl)).trans
-          ((mul_smul k.1 a x.1).trans (congrArg (k.1 • ·) x.2))))⟩
-  one_smul x := Subtype.ext (one_smul G x.1)
-  mul_smul k₁ k₂ x := Subtype.ext (mul_smul k₁.1 k₂.1 x.1)
+theorem cfpa_mem (G X : Type*) [Group G] [MulAction G X] (a : G) (k : ↥(Centralizer G a))
+    (x : FixedPt X a) : a • (k.1 • x.1) = k.1 • x.1 :=
+  (mul_smul a k.1 x.1).symm.trans ((congrArg (· • x.1) (Subgroup.mem_centralizer_iff.mp k.2 a rfl))
+    |>.trans ((mul_smul k.1 a x.1).trans (congrArg (k.1 • ·) x.2)))
+theorem cfpa_one (G X : Type*) [Group G] [MulAction G X] (a : G) (x : FixedPt X a) :
+    (⟨(1 : ↥(Centralizer G a)).1 • x.1, cfpa_mem G X a 1 x⟩ : FixedPt X a) = x := Subtype.ext (one_smul G x.1)
+theorem cfpa_mul (G X : Type*) [Group G] [MulAction G X] (a : G) (k₁ k₂ : ↥(Centralizer G a))
+    (x : FixedPt X a) : (⟨(k₁ * k₂).1 • x.1, cfpa_mem G X a (k₁ * k₂) x⟩ : FixedPt X a) =
+      ⟨k₁.1 • (k₂.1 • x.1), cfpa_mem G X a k₁ ⟨k₂.1 • x.1, cfpa_mem G X a k₂ x⟩⟩ := Subtype.ext (mul_smul k₁.1 k₂.1 x.1)
+instance centralizerFixedPtAction (G X : Type*) [Group G] [MulAction G X] (a : G) : MulAction ↥(Centralizer G a) (FixedPt X a) where smul k x := ⟨k.1 • x.1, cfpa_mem G X a k x⟩; one_smul := cfpa_one G X a; mul_smul := cfpa_mul G X a
 
 /-- Linearized complex permutation representation `ℂ[S]` of a finite group `K` on a finite `K`-set
 `S`, with `(k • f)(s) = f(k⁻¹ • s)`. -/
