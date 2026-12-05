@@ -310,7 +310,7 @@ theorem cfpa_one (G X : Type*) [Group G] [MulAction G X] (a : G) (x : FixedPt X 
 theorem cfpa_mul (G X : Type*) [Group G] [MulAction G X] (a : G) (k₁ k₂ : ↥(Centralizer G a))
     (x : FixedPt X a) : (⟨(k₁ * k₂).1 • x.1, cfpa_mem G X a (k₁ * k₂) x⟩ : FixedPt X a) =
       ⟨k₁.1 • (k₂.1 • x.1), cfpa_mem G X a k₁ ⟨k₂.1 • x.1, cfpa_mem G X a k₂ x⟩⟩ := Subtype.ext (mul_smul k₁.1 k₂.1 x.1)
-instance centralizerFixedPtAction (G X : Type*) [Group G] [MulAction G X] (a : G) : MulAction ↥(Centralizer G a) (FixedPt X a) where smul k x := ⟨k.1 • x.1, cfpa_mem G X a k x⟩; one_smul := cfpa_one G X a; mul_smul := cfpa_mul G X a
+instance centralizerFixedPtAction (G X : Type*) [instG : Group G] [instA : MulAction G X] (a : G) : @MulAction ↥(Centralizer G a) (FixedPt X a) (Subgroup.toGroup (Centralizer G a)).toMonoid := @MulAction.mk ↥(Centralizer G a) (FixedPt X a) (Subgroup.toGroup (Centralizer G a)).toMonoid (@SemigroupAction.mk ↥(Centralizer G a) (FixedPt X a) (Subgroup.toGroup (Centralizer G a)).toSemigroup (@SMul.mk ↥(Centralizer G a) (FixedPt X a) fun k x => @Subtype.mk X (fun y => @HSMul.hSMul G X X (@instHSMul G X instA.toSMul) a y = y) (@HSMul.hSMul G X X (@instHSMul G X instA.toSMul) k.1 x.1) (@cfpa_mem G X instG instA a k x)) (@cfpa_mul G X instG instA a)) (@cfpa_one G X instG instA a)
 def permRep (K : Type*) (S : Type) [Group K] [Fintype S] [MulAction K S] : ComplexRep K where
   space := S → ℂ
   instAddCommGroup := inferInstance
