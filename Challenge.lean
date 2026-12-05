@@ -731,8 +731,8 @@ theorem cmah_comm (c : ℂ) :
       algebraMap ℂ (KGAlgebra (Equiv.Perm (Fin 3)) (Option (Fin 3))) c :=
   (Finset.sum_congr rfl fun b _ => (Finset.sum_congr rfl fun k _ => mul_smul c (asympOneG2 (.mid b k)) _).trans
     Finset.smul_sum.symm).trans (Finset.smul_sum.symm.trans ((congrArg (c • ·) g2MidMap_one).trans (Algebra.algebraMap_eq_smul_one c).symm))
-noncomputable def cellMidAlgHomG2 : AsymptoticHeckeG2 →ₐ[ℂ] KGAlgebra (Equiv.Perm (Fin 3)) (Option (Fin 3)) where
-  toFun f := ∑ b : Bool, ∑ k : Fin 5, f (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k); map_one' := g2MidMap_one; map_mul' := g2MidMap_mul; map_zero' := cmah_zero; map_add' := cmah_add; commutes' := cmah_comm
+noncomputable def cellMidAlgHomG2 : @AlgHom ℂ AsymptoticHeckeG2 (KGAlgebra (Equiv.Perm (Fin 3)) (Option (Fin 3))) _ instRingAsympG2.toSemiring (Algebra.TensorProduct.instSemiring (R := ℤ) (A := ℂ) (B := KGRing (Equiv.Perm (Fin 3)) (Option (Fin 3)))) instAlgebraAsympG2 (kgAlgebraComplex (Equiv.Perm (Fin 3)) (Option (Fin 3))) where
+  toFun f := @Finset.sum Bool _ (Algebra.TensorProduct.instSemiring (R := ℤ) (A := ℂ) (B := KGRing (Equiv.Perm (Fin 3)) (Option (Fin 3)))).toAddCommMonoid Finset.univ fun b => @Finset.sum (Fin 5) _ (Algebra.TensorProduct.instSemiring (R := ℤ) (A := ℂ) (B := KGRing (Equiv.Perm (Fin 3)) (Option (Fin 3)))).toAddCommMonoid Finset.univ fun k => @HSMul.hSMul ℂ _ _ (@instHSMul ℂ _ (kgAlgebraComplex (Equiv.Perm (Fin 3)) (Option (Fin 3))).toModule.toSMul) (f (.mid b k)) (KGAlgebra.classOf (g2IrredBundle b k)); map_one' := g2MidMap_one; map_mul' := g2MidMap_mul; map_zero' := cmah_zero; map_add' := cmah_add; commutes' := cmah_comm
 theorem asymptoticHeckeG2_equiv_KGAlgebra : Function.Bijective (fun a : AsymptoticHeckeG2 => (cellZeroAlgHomG2 a, cellMidAlgHomG2 a, cellTopAlgHomG2 a)) ∧ (∀ (b : Bool) (k : Fin 5),
   cellMidAlgHomG2 (tBasisG2 (.mid b k)) ∈ canonicalBasisSet (Equiv.Perm (Fin 3)) (Option (Fin 3))) ∧ cellMidAlgHomG2 '' {tBasisG2 (.mid b k) | (b : Bool) (k : Fin 5)} =
   canonicalBasisSet (Equiv.Perm (Fin 3)) (Option (Fin 3)) ∧ cellMidAlgHomG2 (tBasisG2 .one) = 0 ∧ cellMidAlgHomG2 (tBasisG2 .w0) = 0 := sorry
