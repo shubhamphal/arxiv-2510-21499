@@ -51,9 +51,9 @@ Section 7.5(c) of v2):
 namespace Arxiv251021499
 
 open scoped TensorProduct
-
+@[instance 2000] theorem instNZ3 : NeZero 3 := Nat.instNeZeroSucc
 /-! ### Section 1. Finite-dimensional complex representations of finite groups -/
-
+@[instance 2000] theorem instNZ5 : NeZero 5 := Nat.instNeZeroSucc
 /-- A finite-dimensional complex representation of a group `G`. -/
 structure ComplexRep (G : Type*) [Group G] where
   /-- Underlying complex vector space. -/
