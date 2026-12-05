@@ -699,7 +699,7 @@ theorem s3Sign_mul (K : Subgroup (Equiv.Perm (Fin 3))) (g₁ g₂ : ↥K) :
 noncomputable def s3SignRep (K : Subgroup (Equiv.Perm (Fin 3))) :
     @ComplexRep ↥K (Subgroup.toGroup K) :=
   @ComplexRep.mk ↥K (Subgroup.toGroup K) ℂ inferInstance inferInstance inferInstance
-    (@MonoidHom.mk ↥K (ℂ →ₗ[ℂ] ℂ) (Subgroup.toGroup K).toMulOneClass _ (@OneHom.mk ↥K (ℂ →ₗ[ℂ] ℂ) (Subgroup.toGroup K).toOne _ (fun g => ((Equiv.Perm.sign g.1 : ℤ) : ℂ) • LinearMap.id) (s3Sign_one K)) (s3Sign_mul K))
+    (@MonoidHom.mk ↥K (ℂ →ₗ[ℂ] ℂ) (Subgroup.toGroup K).toMulOneClass.toMulOne _ (@OneHom.mk ↥K (ℂ →ₗ[ℂ] ℂ) (Subgroup.toGroup K).toOne _ (fun g => ((Equiv.Perm.sign g.1 : ℤ) : ℂ) • LinearMap.id) (s3Sign_one K)) (s3Sign_mul K))
 def s3StdVec : Fin 3 → Fin 2 → ℂ | 0 => ![1, 0] | 1 => ![0, 1] | 2 => ![-1, -1]
 theorem s3StdAct_add (σ : Equiv.Perm (Fin 3)) (u v : Fin 2 → ℂ) :
     (u + v) 0 • s3StdVec (σ 0) + (u + v) 1 • s3StdVec (σ 1) = (u 0 • s3StdVec (σ 0) + u 1 • s3StdVec (σ 1)) + (v 0 • s3StdVec (σ 0) + v 1 • s3StdVec (σ 1)) :=
@@ -713,7 +713,7 @@ noncomputable def s3StdRep (K : Subgroup (Equiv.Perm (Fin 3))) :
     @ComplexRep ↥K (Subgroup.toGroup K) :=
   @ComplexRep.mk ↥K (Subgroup.toGroup K) (Fin 2 → ℂ)
     inferInstance inferInstance inferInstance
-    (@MonoidHom.mk ↥K ((Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ)) (Subgroup.toGroup K).toMulOneClass _
+    (@MonoidHom.mk ↥K ((Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ)) (Subgroup.toGroup K).toMulOneClass.toMulOne _
       (@OneHom.mk ↥K ((Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ)) (Subgroup.toGroup K).toOne _ (fun g => s3StdAct g.1) s3StdAct_one) (fun g₁ g₂ => s3StdAct_mul g₁.1 g₂.1))
 noncomputable def g2IrredBundle : Bool → Fin 5 → EquivBundle (Equiv.Perm (Fin 3)) (Option (Fin 3) × Option (Fin 3))
   | false, 0 => indBundle (G := Equiv.Perm (Fin 3)) (none, none) (ComplexRep.trivial _) | false, 1 => indBundle (G := Equiv.Perm (Fin 3)) (none, some 0) (ComplexRep.trivial _)
