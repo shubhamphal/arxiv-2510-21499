@@ -698,8 +698,8 @@ theorem s3Sign_mul (K : Subgroup (Equiv.Perm (Fin 3))) (g₁ g₂ : ↥K) :
         (mul_assoc _ _ z))
 noncomputable def s3SignRep (K : Subgroup (Equiv.Perm (Fin 3))) :
     @ComplexRep ↥K (Subgroup.toGroup K) :=
-  @ComplexRep.mk ↥K (Subgroup.toGroup K) ℂ inferInstance inferInstance inferInstance
-    (@MonoidHom.mk ↥K (ℂ →ₗ[ℂ] ℂ) (Subgroup.toGroup K).toMulOneClass.toMulOne _ (@OneHom.mk ↥K (ℂ →ₗ[ℂ] ℂ) (Subgroup.toGroup K).toOne _ (fun g => ((Equiv.Perm.sign g.1 : ℤ) : ℂ) • LinearMap.id) (s3Sign_one K)) (s3Sign_mul K))
+  @ComplexRep.mk ↥K (Subgroup.toGroup K) ℂ Complex.addCommGroup (@Semiring.toModule ℂ Complex.commRing.toSemiring) (@Module.Finite.self ℂ Complex.commRing.toSemiring)
+    (@MonoidHom.mk ↥K (ℂ →ₗ[ℂ] ℂ) (Subgroup.toGroup K).toMulOneClass.toMulOne (@Module.End.instMonoid ℂ ℂ Complex.commRing.toSemiring Complex.addCommGroup.toAddCommMonoid (@Semiring.toModule ℂ Complex.commRing.toSemiring)).toMulOneClass.toMulOne (@OneHom.mk ↥K (ℂ →ₗ[ℂ] ℂ) (Subgroup.toGroup K).toOne (@Module.End.instMonoid ℂ ℂ Complex.commRing.toSemiring Complex.addCommGroup.toAddCommMonoid (@Semiring.toModule ℂ Complex.commRing.toSemiring)).toOne (fun g => @LinearMap.mk ℂ ℂ Complex.commRing.toSemiring Complex.commRing.toSemiring (@RingHom.id ℂ Complex.commRing.toSemiring.toNonAssocSemiring) ℂ ℂ Complex.addCommGroup.toAddCommMonoid Complex.addCommGroup.toAddCommMonoid (@Semiring.toModule ℂ Complex.commRing.toSemiring) (@Semiring.toModule ℂ Complex.commRing.toSemiring) (@AddHom.mk ℂ ℂ Complex.addCommGroup.toAdd Complex.addCommGroup.toAdd (fun z => @HMul.hMul ℂ ℂ ℂ (@instHMul ℂ Complex.commRing.toMul) (@Int.cast ℂ Complex.instIntCast (Equiv.Perm.sign g.1).1) z) (fun x y => mul_add _ x y)) (fun c x => mul_left_comm _ c x)) (s3Sign_one K)) (s3Sign_mul K))
 def s3StdVec : Fin 3 → Fin 2 → ℂ | 0 => ![1, 0] | 1 => ![0, 1] | 2 => ![-1, -1]
 theorem s3StdAct_add (σ : Equiv.Perm (Fin 3)) (u v : Fin 2 → ℂ) :
     (u + v) 0 • s3StdVec (σ 0) + (u + v) 1 • s3StdVec (σ 1) = (u 0 • s3StdVec (σ 0) + u 1 • s3StdVec (σ 1)) + (v 0 • s3StdVec (σ 0) + v 1 • s3StdVec (σ 1)) :=
@@ -713,8 +713,8 @@ noncomputable def s3StdRep (K : Subgroup (Equiv.Perm (Fin 3))) :
     @ComplexRep ↥K (Subgroup.toGroup K) :=
   @ComplexRep.mk ↥K (Subgroup.toGroup K) (Fin 2 → ℂ)
     inferInstance inferInstance inferInstance
-    (@MonoidHom.mk ↥K ((Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ)) (Subgroup.toGroup K).toMulOneClass.toMulOne _
-      (@OneHom.mk ↥K ((Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ)) (Subgroup.toGroup K).toOne _ (fun g => s3StdAct g.1) s3StdAct_one) (fun g₁ g₂ => s3StdAct_mul g₁.1 g₂.1))
+    (@MonoidHom.mk ↥K ((Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ)) (Subgroup.toGroup K).toMulOneClass.toMulOne (@Module.End.instMonoid ℂ (Fin 2 → ℂ) Complex.commRing.toSemiring _ _).toMulOneClass.toMulOne
+      (@OneHom.mk ↥K ((Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ)) (Subgroup.toGroup K).toOne (@Module.End.instMonoid ℂ (Fin 2 → ℂ) Complex.commRing.toSemiring _ _).toOne (fun g => s3StdAct g.1) s3StdAct_one) (fun g₁ g₂ => s3StdAct_mul g₁.1 g₂.1))
 noncomputable def g2IrredBundle : Bool → Fin 5 → EquivBundle (Equiv.Perm (Fin 3)) (Option (Fin 3) × Option (Fin 3))
   | false, 0 => indBundle (G := Equiv.Perm (Fin 3)) (none, none) (ComplexRep.trivial _) | false, 1 => indBundle (G := Equiv.Perm (Fin 3)) (none, some 0) (ComplexRep.trivial _)
   | false, 2 => indBundle (G := Equiv.Perm (Fin 3)) (none, none) (s3StdRep _) | false, 3 => indBundle (G := Equiv.Perm (Fin 3)) (none, some 0) (s3SignRep _)
