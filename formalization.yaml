@@ -1,0 +1,474 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: arxiv-2510-21499
+  description: Lean 4 formalization of universal nonnegative-integer positivity for G. Lusztig's equivariant
+    K-theory modules E_{H, H'}(X) over the convolution algebra C tensor_Z K_G(X x X) for every finite
+    group G, finite G-set X, and normal subgroup pair H <= H' <= G (including non-abelian quotients H'/H),
+    verification across all 43 exceptional Weyl-group cell pairs Theta_c in seven families (combining
+    with Theorem 4 of Bezrukavnikov, Finkelberg, and Ostrik (2009) to yield positivity of all new representations
+    in Mod_c(W) for exceptional types F_4, E_6, E_7, and E_8, answering Section 7.5(c) / Conjecture 0.3
+    of G. Lusztig, arXiv:2510.21499), and a self-contained direct proof from the raw Iwahori-Hecke algebra
+    and Kazhdan-Lusztig basis for exceptional type G_2 (including non-positivity of all three non-special
+    irreducible representations).
+  authors:
+  - Shubham Milind Phal
+  - Gemini (Google DeepMind)
+  license: Apache-2.0
+  responsible_maintainers:
+  - Shubham Milind Phal
+classification:
+  arxiv:
+  - math.RT
+  msc2020:
+  - 19L47
+  - 20C08
+  - 20C15
+  - 20F55
+sources:
+- type: original-proof
+  title: Integral positivity for equivariant K-theory modules and Lusztig's Weyl group representations
+  authors:
+  - Shubham Milind Phal
+  - Gemini (Google DeepMind)
+  location: paper/arxiv_2510_21499.pdf
+  relationship: other
+  note: Companion paper proving Theorems 1.1, 1.2, 1.4, and 1.6 and Corollaries 1.3 and 1.5; all unconditional
+    results (Theorems 1.1, 1.2, 1.4, 1.6 and Corollary 1.3) are formalized in Arxiv251021499/EquivariantKTheory.lean
+    and Arxiv251021499.lean, while Corollary 1.5 combines the formalized Theorems 1.1 and 1.4 and Corollary
+    1.3(4) with the published based-algebra equivalence of Bezrukavnikov, Finkelberg, and Ostrik (2009,
+    Theorem 4) for types F_4, E_6, E_7, and E_8.
+  license: Apache-2.0
+  author_endorsement: participated
+- type: paper
+  title: Positivity for certain Weyl group representations
+  authors:
+  - G. Lusztig
+  id: arXiv:2510.21499
+  relationship: background
+  note: Preprint (v1 October 24, 2025, Conjecture 0.3; v2 January 16, 2026, Section 7.5(c)) proving classical
+    and type-A positivity and posing the exceptional-type positivity problem.
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://arxiv.org/abs/2510.21499
+- type: paper
+  title: On tensor categories attached to cells in affine Weyl groups, III
+  authors:
+  - R. Bezrukavnikov
+  - M. Finkelberg
+  - V. Ostrik
+  relationship: background
+  note: Israel J. Math. 170 (2009), 207-234; Theorem 4 identifies each complexified cell algebra C tensor_Z
+    J_c with the equivariant convolution algebra C tensor_Z K_{G_c}(X_c x X_c).
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://doi.org/10.1007/s11856-009-0026-9
+- type: paper
+  title: Representations of Coxeter groups and Hecke algebras
+  authors:
+  - D. Kazhdan
+  - G. Lusztig
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://doi.org/10.1007/BF01390031
+  note: Published 1979.
+- type: paper
+  title: Special modules over positively based algebras
+  authors:
+  - T. Kildetoft
+  - V. Mazorchuk
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://doi.org/10.4171/dm/555
+  note: Published 2016.
+- type: book
+  title: Characters of Reductive Groups over a Finite Field
+  authors:
+  - G. Lusztig
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://doi.org/10.1515/9781400881772
+  note: Published 1984.
+- type: paper
+  title: Cells in affine Weyl groups, II
+  authors:
+  - G. Lusztig
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://doi.org/10.1016/0021-8693(87)90154-2
+  note: Published 1987.
+- type: paper
+  title: Leading coefficients of character values of Hecke algebras
+  authors:
+  - G. Lusztig
+  location: Proc. Sympos. Pure Math. 47, Part 2, Amer. Math. Soc., Providence, RI, 1987, pp. 235-262
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  note: Published 1987.
+- type: paper
+  title: An involution based left ideal in the Hecke algebra
+  authors:
+  - G. Lusztig
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://doi.org/10.1090/ert/483
+  note: Published 2016.
+- type: paper
+  title: 'Special representations of Weyl groups: A positivity property'
+  authors:
+  - G. Lusztig
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://doi.org/10.1016/j.aim.2017.06.015
+  note: Published 2018.
+- type: paper
+  title: A new basis for the representation ring of a Weyl group
+  authors:
+  - G. Lusztig
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://doi.org/10.1090/ert/534
+  note: Published 2019.
+- type: paper
+  title: 'The Grothendieck group of unipotent representations: A new basis'
+  authors:
+  - G. Lusztig
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://doi.org/10.1090/ert/542
+  note: Published 2020.
+- type: paper
+  title: On the new bases attached to Weyl groups of exceptional type
+  authors:
+  - G. Lusztig
+  id: arXiv:2609.04089
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://arxiv.org/abs/2609.04089
+  note: Published 2026.
+- type: paper
+  title: Module categories, weak Hopf algebras and modular invariants
+  authors:
+  - V. Ostrik
+  relationship: background
+  license: unknown
+  author_endorsement: not-contacted
+  location: https://doi.org/10.1007/s00031-003-0515-6
+  note: Published 2003.
+status:
+  scope: All unconditional results of the companion paper (Theorems 1.1, 1.2, 1.4, and 1.6 and Corollary
+    1.3, covering universal Z_{>= 0} equivariant K-theory positivity for normal pairs H <= H' <= G, the
+    equivariant Artin-Wedderburn isomorphism, abelian and based-pullback transport, all 43 exceptional
+    cell pairs Theta_c across seven families, and the complete direct type-G_2 Kazhdan-Lusztig and asymptotic
+    Hecke algebra proof and non-special converse) are proved without sorry or custom axioms; Corollary
+    1.5 for types F_4, E_6, E_7, and E_8 combines the formalized Theorems 1.1 and 1.4 and Corollary 1.3(4)
+    with the published Theorem 4 of Bezrukavnikov, Finkelberg, and Ostrik (2009).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - Gemini
+    framework: Google DeepMind multi-agent proving harness
+    tool_setup: Gemini multi-agent system performing proof construction, Lean 4 formalization against
+      Mathlib, kernel and axiom verification, comparator checking, and AMS paper preparation.
+fidelity:
+  divergences: None for the formalized unconditional results (Theorems 1.1, 1.2, 1.4, and 1.6 and Corollary
+    1.3), which strengthen R_{>= 0} positivity of E_{H, H'}(X) to Z_{>= 0} integral positivity for every
+    normal pair H <= H' <= G and prove type G_2 directly from the generic Iwahori-Hecke algebra and Kazhdan-Lusztig
+    basis. For exceptional types F_4, E_6, E_7, and E_8, Corollary 1.5 of paper/arxiv_2510_21499.pdf combines
+    the formalized Theorems 1.1 and 1.4 and Corollary 1.3(4) with the published based-algebra equivalence
+    of R. Bezrukavnikov, M. Finkelberg, and V. Ostrik (Israel J. Math. 170 (2009), 207-234, Theorem 4),
+    which is cited and not re-formalized.
+review:
+  status: self-assessed
+  reviewers:
+  - Shubham Milind Phal
+  notes: Verified with zero sorry declarations, strict Mathlib standard linter cleanliness, standard Lean
+    axioms only (propext, Classical.choice, Quot.sound), and independent comparator verification of all
+    31 exported theorems against Challenge.lean.
+alignment:
+  namespace: Arxiv251021499
+  entrypoints:
+  - path: Arxiv251021499.lean
+    description: Root library entrypoint re-exporting Arxiv251021499.EquivariantKTheory and proving the
+      self-contained direct type-G_2 Iwahori-Hecke, Kazhdan-Lusztig, and J(W(G_2)) positivity theorem,
+      bijectivity of G. Lusztig's homomorphism psi, and non-positivity of all three non-special irreducible
+      representations (Section 6, Theorem 1.6).
+  - path: Arxiv251021499/EquivariantKTheory.lean
+    description: Self-contained formalization of finite-group complex representations, G-equivariant vector
+      bundles, the convolution algebra C tensor_Z K_G(X x X) and its Artin-Wedderburn isomorphism (Theorem
+      1.2), universal Z_{>= 0} positivity and commuting-triple dimension formula for E_{H, H'}(X) (Theorem
+      1.1), special/constructible/abelian/transport corollaries (Corollary 1.3), and all 43 exceptional
+      Weyl-group cell pairs Theta_c plus alternating pairs (Theorem 1.4).
+  - path: Challenge.lean
+    description: Root statement-only challenge module re-exporting Challenge.EquivariantKTheory and declaring
+      the Section 6 type-G_2 definitions and 62 theorem/lemma targets with sorry placeholders.
+  - path: Challenge/EquivariantKTheory.lean
+    description: Statement-only challenge submodule mirroring Arxiv251021499/EquivariantKTheory.lean with
+      the Sections 1-5 definitions and 31 theorem/lemma targets with sorry placeholders.
+  - path: Solution.lean
+    description: Solution wrapper module re-exporting Arxiv251021499 for comparator verification.
+  definitions:
+  - lean: Arxiv251021499.ComplexRep
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L58. Finite-dimensional complex representation of a group
+      G.
+  - lean: Arxiv251021499.IrredRep
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L169. Isomorphism classes Irr(G) of irreducible complex
+      G-representations.
+  - lean: Arxiv251021499.EquivBundle
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L1533. Finite-dimensional G-equivariant complex vector
+      bundle on a finite G-set X.
+  - lean: Arxiv251021499.EquivBundle.fiberTrace
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L1564. Equivariant fiber trace tau_V(g, x) on V_x.
+  - lean: Arxiv251021499.EquivBundle.conv
+    source: paper/arxiv_2510_21499.pdf (Definition 2.1)
+    note: Arxiv251021499/EquivariantKTheory.lean:L1697. Set-theoretic convolution V_1 * V_2 of G-bundles
+      on X x X.
+  - lean: Arxiv251021499.IsNormalPair
+    source: paper/arxiv_2510_21499.pdf (Section 3)
+    note: Arxiv251021499/EquivariantKTheory.lean:L1896. Normal subgroup-pair predicate H <= H' <= G with
+      H normal in H'.
+  - lean: Arxiv251021499.EquivBundle.conjPush
+    source: paper/arxiv_2510_21499.pdf (Section 3.2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L1902. Twisted conjugation transport c_{h'}(F) of an
+      H-bundle along h' in H'.
+  - lean: Arxiv251021499.KGGroup
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L1990. Equivariant Grothendieck group K_G(X) modulo direct
+      sums.
+  - lean: Arxiv251021499.indBundle
+    source: paper/arxiv_2510_21499.pdf (Lemma 2.2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L2204. Orbit-induction bundle Ind_{G_{x_0}}^G(x_0, W)
+      from a stabilizer representation.
+  - lean: Arxiv251021499.KGRing
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L4088. Integral convolution ring K_G(X x X).
+  - lean: Arxiv251021499.KGAlgebra
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L4150. Complexified convolution algebra A_G(X) = C tensor_Z
+      K_G(X x X).
+  - lean: Arxiv251021499.canonicalBasisSet
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L4161. Canonical irreducible-bundle basis B_G(X) in A_G(X).
+  - lean: Arxiv251021499.IsPositiveModule
+    source: paper/arxiv_2510_21499.pdf (Definition 2.3)
+    note: Arxiv251021499/EquivariantKTheory.lean:L4168. Real-nonnegative matrix positivity over a based
+      C-algebra.
+  - lean: Arxiv251021499.IsIntegrallyPositiveModule
+    source: paper/arxiv_2510_21499.pdf (Definition 2.3)
+    note: Arxiv251021499/EquivariantKTheory.lean:L4176. Nonnegative-integer matrix positivity over a based
+      C-algebra.
+  - lean: Arxiv251021499.LusztigPair
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L4946. Parameter set M(G) of pairs ([a], rho) with rho
+      in Irr(Z_G(a)).
+  - lean: Arxiv251021499.artinWedderburnHom
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L4977. Equivariant Artin-Wedderburn map Phi_{G, X} into
+      prod End_C(V_{a, rho}).
+  - lean: Arxiv251021499.lusztigCosetImageRep
+    source: paper/arxiv_2510_21499.pdf (Section 1.1)
+    note: Arxiv251021499/EquivariantKTheory.lean:L5969. Coset-projection image Z_G(a)-representation I_{H,
+      H', a} on C_{H, H'}(a).
+  - lean: Arxiv251021499.lusztigMultiplicity
+    source: paper/arxiv_2510_21499.pdf (Section 1.1)
+    note: Arxiv251021499/EquivariantKTheory.lean:L5977. Isotypic multiplicity m_{H, H'}(a, rho) = <rho,
+      I_{H, H', a}>_{Z_G(a)}.
+  - lean: Arxiv251021499.LusztigNewModule
+    source: paper/arxiv_2510_21499.pdf (Section 1.1)
+    note: Arxiv251021499/EquivariantKTheory.lean:L6054. G. Lusztig's equivariant K-theory module E_{H,
+      H'}(X).
+  - lean: Arxiv251021499.PullbackModule
+    source: paper/arxiv_2510_21499.pdf (Section 4)
+    note: Arxiv251021499/EquivariantKTheory.lean:L8290. Restriction of an algebra module along a C-algebra
+      homomorphism J -> A.
+  - lean: Arxiv251021499.ExceptionalFamily
+    source: paper/arxiv_2510_21499.pdf (Section 5.1)
+    note: Arxiv251021499/EquivariantKTheory.lean:L8413. Inductive classification of all seven exceptional
+      Weyl-group cell families (S_1 through S_5).
+  - lean: Arxiv251021499.ExceptionalFamily.thetaList
+    source: paper/arxiv_2510_21499.pdf (Table 1)
+    note: Arxiv251021499/EquivariantKTheory.lean:L8435. Complete list of G. Lusztig's 43 exceptional subgroup
+      pairs Theta_c.
+  - lean: Arxiv251021499.WeylG2
+    source: paper/arxiv_2510_21499.pdf (Section 6.1)
+    note: Arxiv251021499.lean:L33. Dihedral Weyl group W(G_2) of order 12 with Coxeter generators s_1
+      and s_2.
+  - lean: Arxiv251021499.HeckeG2
+    source: paper/arxiv_2510_21499.pdf (Section 6.1)
+    note: Arxiv251021499.lean:L235. Equal-parameter generic Iwahori-Hecke algebra H(W(G_2)) over Z[v,
+      v^{-1}].
+  - lean: Arxiv251021499.klBasisG2
+    source: paper/arxiv_2510_21499.pdf (Section 6.1)
+    note: 'Arxiv251021499.lean:L647. Kazhdan-Lusztig canonical basis {c_w : w in W(G_2)}.'
+  - lean: Arxiv251021499.aFnG2
+    source: paper/arxiv_2510_21499.pdf (Section 6.1)
+    note: Arxiv251021499.lean:L957. G. Lusztig's a-function on W(G_2) taking values 0, 1, and 6.
+  - lean: Arxiv251021499.gammaG2
+    source: paper/arxiv_2510_21499.pdf (Section 6.1)
+    note: Arxiv251021499.lean:L972. Asymptotic structure constants gamma_{x, y, z^{-1}} in N for W(G_2).
+  - lean: Arxiv251021499.AsymptoticHeckeG2
+    source: paper/arxiv_2510_21499.pdf (Section 6.2)
+    note: Arxiv251021499.lean:L1489. Complexified asymptotic Iwahori-Hecke algebra J(W(G_2)) with basis
+      {t_w}.
+  - lean: Arxiv251021499.g2IrredBundle
+    source: paper/arxiv_2510_21499.pdf (Table 2)
+    note: Arxiv251021499.lean:L2131. Explicit 10 irreducible S_3-equivariant bundles on X_{G_2} x X_{G_2}.
+  - lean: Arxiv251021499.cellMidAlgHomG2
+    source: paper/arxiv_2510_21499.pdf (Section 6.2)
+    note: 'Arxiv251021499.lean:L2887. Middle-cell algebra homomorphism Xi_mid : J(W(G_2)) -> A_{S_3}(X_{G_2}).'
+  - lean: Arxiv251021499.lusztigPsiG2
+    source: paper/arxiv_2510_21499.pdf (Section 6.2)
+    note: 'Arxiv251021499.lean:L3472. G. Lusztig''s unital C-algebra homomorphism psi : C[W(G_2)] -> J(W(G_2)).'
+  - lean: Arxiv251021499.NewRepG2_mid
+    source: paper/arxiv_2510_21499.pdf (Section 6.3)
+    note: Arxiv251021499.lean:L3565. Middle-cell new J(W(G_2))-modules pulled back from E_{H, H'}(X_{G_2})
+      for H normal in H' <= S_3.
+  - lean: Arxiv251021499.NonSpecialV2G2
+    source: paper/arxiv_2510_21499.pdf (Section 6.3)
+    note: Arxiv251021499.lean:L3845. Non-special 2-dimensional irreducible J(W(G_2))-module V_2.
+  statements:
+  - lean: Arxiv251021499.irredRep_first_orthogonality
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L608. Schur first orthogonality for irreducible complex
+      representations of a finite group.
+  - lean: Arxiv251021499.irredBundleClass_finite
+    source: paper/arxiv_2510_21499.pdf (Lemma 2.2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L2683. Finiteness and semisimple decomposition of G-equivariant
+      vector bundles on a finite G-set.
+  - lean: Arxiv251021499.kgRing_laws
+    source: paper/arxiv_2510_21499.pdf (Section 2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L4096. Associative and unital convolution ring laws on
+      K_G(X x X).
+  - lean: Arxiv251021499.IsIntegrallyPositiveModule.isPositiveModule
+    source: paper/arxiv_2510_21499.pdf (Definition 2.3)
+    note: Arxiv251021499/EquivariantKTheory.lean:L4183. Nonnegative-integer positivity implies real-nonnegative
+      positivity.
+  - lean: Arxiv251021499.artinWedderburnHom_bijective
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L4991. Bijectivity of the equivariant Artin-Wedderburn
+      isomorphism Phi_{G, X}.
+  - lean: Arxiv251021499.simpleKGModule_isIrreducible
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L5415. Irreducibility of every active simple A_G(X)-module
+      V_{a, rho}.
+  - lean: Arxiv251021499.trace_simpleKGModule_classOf
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.2)
+    note: Arxiv251021499/EquivariantKTheory.lean:L5492. Equivariant character-trace formula for 1 tensor
+      [V] on V_{a, rho}.
+  - lean: Arxiv251021499.finrank_lusztigNewModule
+    source: paper/arxiv_2510_21499.pdf (Section 3)
+    note: Arxiv251021499/EquivariantKTheory.lean:L6101. Isotypic multiplicity expansion of dim_C E_{H,
+      H'}(X).
+  - lean: Arxiv251021499.lusztigNewModule_integrallyPositive
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.1(1))
+    note: Arxiv251021499/EquivariantKTheory.lean:L7314. Universal Z_{>= 0} integral positivity of E_{H,
+      H'}(X) for every normal pair H <= H' <= G.
+  - lean: Arxiv251021499.lusztigNewModule_positive
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.1(1))
+    note: Arxiv251021499/EquivariantKTheory.lean:L7883. Universal R_{>= 0} positivity of E_{H, H'}(X)
+      for every normal pair H <= H' <= G.
+  - lean: Arxiv251021499.card_mul_finrank_lusztigNewModule
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.1(3))
+    note: Arxiv251021499/EquivariantKTheory.lean:L7892. Closed commuting-triple dimension formula for
+      |H'| * dim_C E_{H, H'}(X).
+  - lean: Arxiv251021499.special_pair_integrallyPositive
+    source: paper/arxiv_2510_21499.pdf (Corollary 1.3(1))
+    note: Arxiv251021499/EquivariantKTheory.lean:L7992. Special representation E_{1, G}(X) and its Z_{>=
+      0} integral positivity.
+  - lean: Arxiv251021499.constructible_pair_integrallyPositive
+    source: paper/arxiv_2510_21499.pdf (Corollary 1.3(2))
+    note: Arxiv251021499/EquivariantKTheory.lean:L8085. Z_{>= 0} integral positivity of all constructible
+      modules E_{H, H}(X) for H <= G.
+  - lean: Arxiv251021499.abelian_lusztigMultiplicity_and_positivity
+    source: paper/arxiv_2510_21499.pdf (Corollary 1.3(3))
+    note: Arxiv251021499/EquivariantKTheory.lean:L8102. Multiplicity law, dimension formula, and integral
+      positivity for finite abelian G.
+  - lean: Arxiv251021499.elemAbelianTwo_lusztigNewModule_integrallyPositive
+    source: paper/arxiv_2510_21499.pdf (Corollary 1.3(3))
+    note: Arxiv251021499/EquivariantKTheory.lean:L8277. Z_{>= 0} integral positivity for all subgroup
+      pairs H <= H' <= (Z/2Z)^d.
+  - lean: Arxiv251021499.basedTransport_lusztigNewModule_integrallyPositive
+    source: paper/arxiv_2510_21499.pdf (Corollary 1.3(4))
+    note: Arxiv251021499/EquivariantKTheory.lean:L8326. Transport of Z_{>= 0} integral positivity along
+      basis-preserving algebra homomorphisms.
+  - lean: Arxiv251021499.basedTransport_lusztigNewModule_positive
+    source: paper/arxiv_2510_21499.pdf (Corollary 1.3(4))
+    note: Arxiv251021499/EquivariantKTheory.lean:L8338. Transport of R_{>= 0} positivity along basis-preserving
+      algebra homomorphisms.
+  - lean: Arxiv251021499.trace_nonneg_of_isPositiveModule
+    source: paper/arxiv_2510_21499.pdf (Corollary 1.3(4))
+    note: Arxiv251021499/EquivariantKTheory.lean:L8349. Nonnegative real trace necessity tr(b | M) >=
+      0 for positive modules.
+  - lean: Arxiv251021499.exceptionalTheta_total_count
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.4(1))
+    note: Arxiv251021499/EquivariantKTheory.lean:L8453. Family cardinalities [1, 2, 3, 4, 5, 11, 17] and
+      total count 43 across the seven exceptional cell families.
+  - lean: Arxiv251021499.exceptionalTheta_all_integrallyPositive
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.4(1))
+    note: Arxiv251021499/EquivariantKTheory.lean:L8620. Universal Z_{>= 0} integral positivity and R_{>=
+      0} positivity across all 43 exceptional pairs in Theta_c.
+  - lean: Arxiv251021499.e8_h32_quot_h2111_equiv_sym3
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.4(2))
+    note: Arxiv251021499/EquivariantKTheory.lean:L8641. Non-abelian quotient isomorphism H_{32} / H_{2111}
+      = S_3 in the S_5 cell of type E_8.
+  - lean: Arxiv251021499.alternating_pair_integrallyPositive
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.4(2))
+    note: Arxiv251021499/EquivariantKTheory.lean:L8707. Z_{>= 0} integral positivity of E_{A_n, S_n}(X)
+      for all n >= 0 and all finite S_n-sets X.
+  - lean: Arxiv251021499.weylG2_coxeter_relations
+    source: paper/arxiv_2510_21499.pdf (Section 6.1)
+    note: Arxiv251021499.lean:L133. Order 12, simple-reflection involutions, and hexagonal braid relation
+      in W(G_2).
+  - lean: Arxiv251021499.heckeG2_quadratic_and_braid
+    source: paper/arxiv_2510_21499.pdf (Section 6.1)
+    note: Arxiv251021499.lean:L613. Quadratic and hexagonal braid relations in the generic Iwahori-Hecke
+      algebra H(W(G_2)).
+  - lean: Arxiv251021499.klBasisG2_bar_and_degree
+    source: paper/arxiv_2510_21499.pdf (Section 6.1)
+    note: Arxiv251021499.lean:L830. Bar-invariance, unitriangularity, and strict negative-degree bound
+      for the Kazhdan-Lusztig basis of H(W(G_2)).
+  - lean: Arxiv251021499.heckeG2_kl_aFn_and_gamma
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.6(1))
+    note: Arxiv251021499.lean:L1031. Kazhdan-Lusztig multiplication, a-function, gamma structure constants,
+      and Duflo involutions for W(G_2).
+  - lean: Arxiv251021499.tBasisG2_mul_and_one
+    source: paper/arxiv_2510_21499.pdf (Section 6.2)
+    note: Arxiv251021499.lean:L1974. Associative unital multiplication and idempotent unit decomposition
+      in J(W(G_2)).
+  - lean: Arxiv251021499.asymptoticHeckeG2_equiv_KGAlgebra
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.6(2))
+    note: Arxiv251021499.lean:L3006. Direct basis-preserving algebra isomorphism J(W(G_2)) = C x A_{S_3}(X_{G_2})
+      x C.
+  - lean: Arxiv251021499.lusztigPsiG2_spec
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.6(3))
+    note: 'Arxiv251021499.lean:L3483. Specification of G. Lusztig''s unital C-algebra homomorphism psi
+      : C[W(G_2)] -> J(W(G_2)).'
+  - lean: Arxiv251021499.weylG2_all_newReps_integrallyPositive
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.6(3))
+    note: Arxiv251021499.lean:L3578. Direct Z_{>= 0} integral positivity of all new J(W(G_2))-modules
+      and middle-cell dimensions 2, 3, 5, 5.
+  - lean: Arxiv251021499.weylG2_nonSpecial_irred_not_positive
+    source: paper/arxiv_2510_21499.pdf (Theorem 1.6(4))
+    note: Arxiv251021499.lean:L3854. Bijectivity of psi and non-positivity of all three non-special irreducible
+      representations of W(G_2).

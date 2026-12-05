@@ -1,0 +1,882 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,bookmarks=false,hypertexnames=false]{hyperref}
+\usepackage{xurl}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareRobustCommand{\leandecl}[1]{\texttt{\frenchspacing #1}}
+
+\title[Integral positivity for equivariant K-theory modules]{Integral positivity for equivariant K-theory modules and Lusztig's Weyl group representations}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 19L47, 20C08; Secondary 20C15, 20F55}
+\keywords{Equivariant K-theory, asymptotic Iwahori-Hecke algebra, Kazhdan-Lusztig basis, Weyl group representations, positivity}
+
+\begin{document}
+
+\begin{abstract}
+In \emph{Positivity for certain Weyl group representations}, G.~Lusztig proved that for any two-sided cell $c$ of a Weyl group $W$ of classical or type-$A$ Dynkin type, all new representations in $\mathrm{Mod}_c(W)$ are positive over the complexified asymptotic Iwahori-Hecke algebra $\mathbb{C} \otimes_{\mathbb{Z}} J_c$, reducing the problem to a module-positivity statement for the convolution algebra $\mathbb{C} \otimes_{\mathbb{Z}} K_G(X \times X)$ of complex $G$-equivariant vector bundles when $G = (\mathbb{Z}/2\mathbb{Z})^d$, and asked whether positivity continues to hold for Weyl groups of exceptional type, where $G$ is a symmetric group $S_n$ with $1 \le n \le 5$. We establish an unconditional nonnegative-integer strengthening of this equivariant $K$-theory positivity for every finite group $G$, every finite $G$-set $X$, and every pair of subgroups $H \le H' \le G$ with $H$ normal in $H'$ (including non-abelian quotients $H'/H$). Specifically, twisting $H$-equivariant vector bundles on $X$ by $H'$-conjugation yields an action of $H'/H$ that permutes the canonical basis of irreducible $H$-equivariant vector bundles and commutes with left convolution by every $G$-equivariant vector bundle on $X \times X$; on the resulting orbit-sum basis of the invariant subspace $(\mathbb{C} \otimes_{\mathbb{Z}} K_H(X))^{H'/H}$, every element of the canonical basis of $K_G(X \times X)$ acts by a matrix with entries in $\mathbb{Z}_{\ge 0}$, and an equivariant character identity identifies this invariant module with Lusztig's module $E_{H, H'}(X)$ and gives the closed dimension formula $|H'|\,\dim_{\mathbb{C}} E_{H, H'}(X) = |\{(a, z, x) \in H \times H' \times X : az = za,\; ax = zx = x\}|$. We verify normality for all $43$ subgroup pairs in Lusztig's indexing sets $\Theta_c$ across all seven exceptional cell families (including the non-abelian quotient $H_{32}/H_{2111} \cong S_3$ in type $E_8$), recover the finite-abelian and $(\mathbb{Z}/2\mathbb{Z})^d$ cases together with special and constructible positivity, and combine our theorem with the published based-algebra identification of Bezrukavnikov, Finkelberg, and Ostrik to deduce positivity of all new representations in $\mathrm{Mod}_c(W)$ for exceptional types $F_4$, $E_6$, $E_7$, and $E_8$. For exceptional type $G_2$, we give in addition a self-contained, direct proof from the generic Iwahori-Hecke algebra and Kazhdan-Lusztig basis that all six new representations of $W(G_2)$ are integrally positive over $J(W(G_2))$, whereas none of the three non-special irreducible representations is positive. All unconditional equivariant $K$-theory theorems, the $43$ exceptional pairs, the abelian and based-algebra transport corollaries, and the complete type-$G_2$ Kazhdan-Lusztig and asymptotic Hecke algebra theory are formally verified in Lean using only the standard foundational axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Lusztig's positivity problem and equivariant K-theory setting}
+
+Let $W$ be a Weyl group (or finite crystallographic Coxeter group) with simple reflections $S$ and length function $\ell : W \to \mathbb{Z}_{\ge 0}$, and let $\mathcal{H}$ be its generic Iwahori-Hecke algebra over the Laurent polynomial ring $\mathcal{A} = \mathbb{Z}[v, v^{-1}]$, equipped with the Kazhdan-Lusztig basis $\{c_w : w \in W\}$ of \cite{KL79}. From the leading coefficients $\gamma_{x, y, z^{-1}} \in \mathbb{Z}_{\ge 0}$ of the structure constants of $\{c_w\}$ controlled by the $a$-function $a : W \to \mathbb{Z}_{\ge 0}$, G.~Lusztig \cite{Lus87a,Lus87b} constructed the associative \emph{asymptotic Iwahori-Hecke algebra} $J$ with $\mathbb{Z}$-basis $\{t_w : w \in W\}$, multiplication $t_x t_y = \sum_{z \in W} \gamma_{x, y, z^{-1}} t_z$, and unital decomposition $J = \bigoplus_c J_c$ into two-sided ideals indexed by the two-sided cells $c$ of $W$, together with a canonical unital $\mathbb{C}$-algebra isomorphism $\psi : \mathbb{C}[W] \xrightarrow{\sim} \mathbb{C} \otimes_{\mathbb{Z}} J$ sending the isotypic summands of a two-sided cell $c$ into $\mathbb{C} \otimes_{\mathbb{Z}} J_c$. Following G.~Lusztig \cite{Lus18,Lus25} (and the positively-based-algebra framework studied by Kildetoft and Mazorchuk \cite{KM16}), a finite-dimensional $\mathbb{C}$-representation $E$ of $W$ is called \emph{positive} if there exists a $\mathbb{C}$-basis of $E$ in which, under $\psi$, every canonical basis element $t_w$ ($w \in W$) acts by a matrix with entries in $\mathbb{R}_{\ge 0}$; we say that $E$ is \emph{integrally positive} if that basis can be chosen so that every $t_w$ acts by a matrix with entries in $\mathbb{Z}_{\ge 0}$.
+
+For each two-sided cell $c$ of $W$, G.~Lusztig \cite[Chapter 4]{Lus84} attached a finite group $\mathcal{G}_c$ (either an elementary abelian $2$-group $(\mathbb{Z}/2\mathbb{Z})^d$ in classical types $B_n$, $C_n$, $D_n$, the trivial group in type $A_n$, or a symmetric group $S_n$ with $n \in \{1, 2, 3, 4, 5\}$ in exceptional types $G_2$, $F_4$, $E_6$, $E_7$, $E_8$) such that simple modules in the category $\mathrm{Mod}_c(W)$ of finite-dimensional representations of $\mathbb{C} \otimes_{\mathbb{Z}} J_c$ are parametrized by a subset $\overline{\mathcal{M}}(\mathcal{G}_c)$ of Lusztig's set $\mathcal{M}(\mathcal{G}_c)$ of $\mathcal{G}_c$-conjugacy classes of pairs $(a, \rho)$ consisting of an element $a \in \mathcal{G}_c$ and an irreducible complex representation $\rho$ of its centralizer $Z_{\mathcal{G}_c}(a)$. Within $\mathrm{Mod}_c(W)$, two classical families of representations were known to be positive: the unique \emph{special} irreducible representation of $c$ (corresponding to $(1, 1) \in \mathcal{M}(\mathcal{G}_c)$), whose positivity was proved by G.~Lusztig in \cite[Section~4.2]{Lus18} (see also \cite{Lus16}), and the \emph{constructible} representations of \cite{Lus84}, which arise from left cells in $c$. By contrast, non-special irreducible representations of $W$ fail to be positive (already for all three non-special irreducible representations in the middle cell of $W(G_2)$; see Theorem~1.6 and Table~\ref{tab:g2char} below).
+
+In \cite{Lus19} (extended to unipotent representations in \cite{Lus20}; see also the recent bipositive Fourier-basis study \cite{Lus26}), G.~Lusztig introduced a canonical collection of \emph{new representations} in $\mathrm{Mod}_c(W)$ that form a $\mathbb{Z}$-basis of the Grothendieck group of $W$-representations and strictly interpolate between the special representation and the constructible representations. Each new representation is indexed by an explicit pair of subgroups $(H, H') \in \Theta_c$ with $H \le H' \le \mathcal{G}_c$: for every $a \in \mathcal{G}_c$, left multiplication by $Z_{\mathcal{G}_c}(a)$ preserves the image $I_a(H, H')$ of the canonical projection
+
+\begin{equation}\tag{1}
+(\mathcal{G}_c / H)^a \longrightarrow (\mathcal{G}_c / H')^a, \qquad gH \longmapsto gH',
+\end{equation}
+
+making the permutation space $S_{a; H, H'} := \mathbb{C}[I_a(H, H')]$ a finite-dimensional representation of $Z_{\mathcal{G}_c}(a)$, and the multiplicity of $(a, \rho)$ in the new representation attached to $(H, H')$ is
+
+\begin{equation}\tag{2}
+m_{H, H'}(a, \rho) := \dim_{\mathbb{C}} \mathrm{Hom}_{Z_{\mathcal{G}_c}(a)}(S_{a; H, H'}, \rho) \in \mathbb{Z}_{\ge 0}.
+\end{equation}
+
+When $(H, H') = (1, \mathcal{G}_c)$ one recovers the single special representation $(1, 1)$, and when $H = H'$ one recovers the constructible representation attached to $H$ (compare also Ostrik's classification \cite{Ost03} of module categories over $\mathrm{Coh}_G(X)$).
+
+In \emph{Positivity for certain Weyl group representations} \cite{Lus25}, G.~Lusztig formulated in version 1 (Conjecture 0.3) the conjecture that every new representation of $W$ in $\mathrm{Mod}_c(W)$ is positive, and in version 2 (Sections~0.2, 4.7, 6.3--6.4, and 7.1--7.5) proved this positivity for all Weyl groups of classical types $B_n$, $C_n$, $D_n$ (noting that type $A_n$ is immediate) and stated in Section~7.5(c) the expectation that positivity remains true for all Weyl groups of exceptional type. The bridge from $\mathbb{C} \otimes_{\mathbb{Z}} J_c$ to equivariant topological $K$-theory, established by G.~Lusztig \cite{Lus87b} and Bezrukavnikov, Finkelberg, and Ostrik \cite[Theorem~4]{BFO09} and recalled in \cite[Section~7.3(a)]{Lus25}, identifies $(\mathbb{C} \otimes_{\mathbb{Z}} J_c, \{t_w : w \in c\})$ as a based $\mathbb{C}$-algebra with the complexified convolution algebra
+
+\begin{equation}\tag{3}
+\mathcal{A}_G(X) := \mathbb{C} \otimes_{\mathbb{Z}} K_G(X \times X), \qquad \mathcal{B}_G(X) := \{1 \otimes [V] : V \text{ irreducible } G\text{-bundle on } X \times X\},
+\end{equation}
+
+for $G = \mathcal{G}_c$ and a finite $G$-set $X = X_c$. Over $\mathcal{A}_G(X)$, the simple modules are the spaces $V_{a, \rho} = \mathrm{Hom}_{Z_G(a)}(\rho, \mathbb{C}[X^a])$ for $(a, \rho) \in \mathcal{M}_X(G)$ (the pairs with $V_{a, \rho} \neq 0$), and for any subgroup pair $H \le H' \le G$ one has the finite-dimensional $\mathcal{A}_G(X)$-module
+
+\begin{equation}\tag{4}
+E_{H, H'}(X) := \bigoplus_{(a, \rho) \in \mathcal{M}(G)} V_{a, \rho}^{\oplus m_{H, H'}(a, \rho)}.
+\end{equation}
+
+In \cite[Sections~0.2, 4.7, and 6.3--6.4]{Lus25}, G.~Lusztig proved positivity of $E_{M, P}(X)$ when $G = (\mathbb{Z}/2\mathbb{Z})^d$ and $M \le P \le G$ by an inductive decomposition peculiar to elementary abelian $2$-groups; this settled classical types $B_n$, $C_n$, $D_n$, while leaving open non-abelian groups $G$ and all exceptional Weyl groups (save type $A_n$, where $G = 1$).
+
+\subsection{Main results and scope}
+
+In this paper we prove unconditionally that $E_{H, H'}(X)$ is \emph{integrally positive} ($\mathbb{Z}_{\ge 0}$ matrix entries, strengthening $\mathbb{R}_{\ge 0}$ positivity) over $(\mathcal{A}_G(X), \mathcal{B}_G(X))$ for \textbf{every} finite group $G$, \textbf{every} finite $G$-set $X$, and \textbf{every} normal pair of subgroups $H \trianglelefteq H' \le G$---with no commutativity restriction on $G$, $H$, $H'$, or the quotient $H'/H$.
+
+\begin{theorem}[Universal integral positivity for equivariant $K$-theory modules]
+Let $G$ be a finite group, let $X$ be a finite left $G$-set, and let $H \le H' \le G$ be subgroups such that $H$ is normal in $H'$.
+\begin{enumerate}
+\item The finite-dimensional $\mathcal{A}_G(X)$-module $E_{H, H'}(X)$ in (4) is integrally positive with respect to the canonical vector-bundle basis $\mathcal{B}_G(X)$ in (3): there exists a $\mathbb{C}$-basis $(e_\omega)_{\omega \in \Omega}$ of $E_{H, H'}(X)$ such that for every complex $G$-equivariant vector bundle $V$ on $X \times X$ (and in particular for every canonical basis element $1 \otimes [V] \in \mathcal{B}_G(X)$), all entries of the matrix of $1 \otimes [V]$ in the basis $(e_\omega)$ belong to $\mathbb{Z}_{\ge 0}$. In particular, $E_{H, H'}(X)$ is positive over $(\mathcal{A}_G(X), \mathcal{B}_G(X))$.
+\item Explicitly, $E_{H, H'}(X)$ is isomorphic as an $\mathcal{A}_G(X)$-module to the $H'$-invariant subspace $P_{H, H'}(X) := (\mathbb{C} \otimes_{\mathbb{Z}} K_H(X))^{H'}$ under the twisted conjugation action of $H'$ on $K_H(X)$ (which factors through $H'/H$ and permutes the canonical basis $\mathcal{B}_H(X)$ of irreducible $H$-equivariant vector bundles on $X$), and $(e_\omega)$ is the basis of $(H'/H)$-orbit sums $e_\omega = \sum_{b \in \omega} (1 \otimes b)$.
+\item The dimension of $E_{H, H'}(X)$ (equivalently, the number $|\Omega|$ of $(H'/H)$-orbits on $\mathcal{B}_H(X)$) satisfies the closed commuting-triple formula
+\begin{equation}\tag{5}
+|H'|\,\dim_{\mathbb{C}} E_{H, H'}(X) = \bigl|\bigl\{(a, z, x) \in H \times H' \times X : az = za,\; a \cdot x = x,\; z \cdot x = x\bigr\}\bigr|.
+\end{equation}
+\end{enumerate}
+
+\end{theorem}
+
+To make Theorem~1.1 completely self-contained, we first establish from first principles the explicit semisimple Artin-Wedderburn decomposition of $\mathcal{A}_G(X)$ (avoiding any external citation).
+
+\begin{theorem}[Artin-Wedderburn decomposition of $\mathcal{A}_G(X)$]
+For every finite group $G$ and finite left $G$-set $X$, the product of action homomorphisms
+\begin{equation}\tag{6}
+\Phi_{G, X} : \mathcal{A}_G(X) \longrightarrow \prod_{(a, \rho) \in \mathcal{M}(G)} \mathrm{End}_{\mathbb{C}}(V_{a, \rho})
+\end{equation}
+
+is a bijective unital $\mathbb{C}$-algebra isomorphism, where $a$ runs over fixed representatives of the conjugacy classes of $G$, $\rho$ runs over the isomorphism classes of irreducible complex representations of $Z_G(a)$, and $V_{a, \rho} = \mathrm{Hom}_{Z_G(a)}(\rho, \mathbb{C}[X^a])$. For each $G$-equivariant vector bundle $V$ on $X \times X$, the trace of $\Phi_{G, X}(1 \otimes [V])_{(a, \rho)}$ on $V_{a, \rho}$ is
+
+\begin{equation}\tag{7}
+\mathrm{tr}\bigl(1 \otimes [V] \bigm| V_{a, \rho}\bigr) = \frac{1}{|Z_G(a)|} \sum_{z \in Z_G(a)} \chi_\rho(z^{-1}) \sum_{x \in X^a} \mathrm{tr}\bigl(\alpha_a^V \bigm| V_{(x, z \cdot x)}\bigr),
+\end{equation}
+
+where $\alpha_a^V : V_{(x, z \cdot x)} \to V_{(x, z \cdot x)}$ is the equivariant fiber transport map at $(x, z \cdot x) \in (X \times X)^a$.
+
+\end{theorem}
+
+Specializing Theorem~1.1 immediately recovers and strengthens to $\mathbb{Z}_{\ge 0}$ both the special and constructible cases and G.~Lusztig's abelian and $(\mathbb{Z}/2\mathbb{Z})^d$ theorems, while giving a general based-algebra positivity transport principle and trace obstruction.
+
+\begin{corollary}[Special, constructible, finite-abelian, and transport corollaries]
+Let $G$ be a finite group and $X$ a finite $G$-set.
+\begin{enumerate}
+\item (Special pair, recovering \cite[Section~4.2]{Lus18}). For $(H, H') = (1, G)$, one has $m_{1, G}(a, \rho) = 1$ if $a = 1$ and $\rho$ is the trivial representation of $G$, and $m_{1, G}(a, \rho) = 0$ otherwise; the module $E_{1, G}(X) \cong V_{1, 1} \cong \mathbb{C}[G \backslash X]$ is integrally positive.
+\item (Constructible pairs, recovering \cite{Lus84,Ost03}). For every subgroup $H \le G$, the pair $(H, H)$ is normal and $E_{H, H}(X) \cong \mathbb{C} \otimes_{\mathbb{Z}} K_H(X)$ is integrally positive.
+\item (Finite abelian groups and $(\mathbb{Z}/2\mathbb{Z})^d$, recovering and strengthening \cite[Sections~0.2, 4.7, 6.3, 6.4, 7.5]{Lus25}). If $G$ is finite abelian and $M \le P \le G$ are arbitrary subgroups (in particular, if $G = (\mathbb{Z}/2\mathbb{Z})^d$ for any $d \ge 0$), then $E_{M, P}(X)$ is integrally positive, every irreducible character $\rho$ of $Z_G(a) = G$ has degree $1$, $m_{M, P}(a, \rho) = 1$ if $a \in M$ and $\rho|_P = 1$ and $0$ otherwise, and
+\begin{equation}\tag{8}
+|P|\,\dim_{\mathbb{C}} E_{M, P}(X) = \sum_{x \in X} |M \cap G_x|\,|P \cap G_x|,
+\end{equation}
+where $G_x = \{g \in G : g \cdot x = x\}$, equivalently $\dim_{\mathbb{C}} E_{M, P}(X) = \sum_A |\overline{X}_A|\,|M \cap A|\,|G| / |P \cdot A|$ where $A$ runs over subgroups of $G$ and $\overline{X}_A$ denotes the set of $G$-orbits in $X$ with stabilizer $A$.
+\item (Based-algebra transport, \cite[Section~7.3(a)]{Lus25}, and trace criterion). If $(J, B_J)$ is a $\mathbb{C}$-algebra with a distinguished subset $B_J \subseteq J$ and $\varphi : J \to \mathcal{A}_G(X)$ is a unital $\mathbb{C}$-algebra homomorphism satisfying $\varphi(B_J) \subseteq \mathcal{B}_G(X)$, then the pullback $\varphi^* E_{H, H'}(X)$ is integrally positive (hence positive) with respect to $B_J$ for every normal pair $H \trianglelefteq H' \le G$. Conversely, if a finite-dimensional $J$-module $M$ is positive with respect to $B_J$, then for every $b \in B_J$ the trace $\mathrm{tr}(b \mid M)$ is real and satisfies $\mathrm{tr}(b \mid M) \ge 0$.
+\end{enumerate}
+
+\end{corollary}
+
+Turning to exceptional Weyl groups, we verify by direct inspection of G.~Lusztig's complete classification \cite[Sections~3.2--3.11]{Lus19} of the subgroup-pair sets $\Theta_c$ across all seven exceptional cell-family types (spanning $G_c = S_1, S_2, S_3, S_4, S_5$ and every two-sided cell $c$ of $G_2$, $F_4$, $E_6$, $E_7$, and $E_8$) that \emph{every single pair} $(H, H') \in \Theta_c$ satisfies $H \trianglelefteq H'$, even when the quotient $H'/H$ is non-abelian.
+
+\begin{theorem}[All seven exceptional cell families and beyond $\Theta_c$]
+\begin{enumerate}
+\item Across all seven exceptional Weyl-group cell families of \cite[Sections~3.2--3.8]{Lus19} (with $1 + 2 + 3 + 4 + 5 + 11 + 17 = 43$ pairs $(H, H') \in \Theta_c$ in total, including all $16$ strictly interpolating pairs with $H \neq H'$ and $(H, H') \neq (1, G_c)$, and in particular the non-abelian quotient pair $(H_{2111}, H_{32})$ in $G_c = S_5$ for type $E_8$ satisfying $H_{32}/H_{2111} \cong S_3$, non-abelian of order $6$), every pair $(H, H') \in \Theta_c$ satisfies $H \trianglelefteq H' \le G_c$. Consequently, for every finite $G_c$-set $X$, all $43$ modules $E_{H, H'}(X)$ are integrally positive (and hence positive) over $(\mathcal{A}_{G_c}(X), \mathcal{B}_{G_c}(X))$.
+\item The same holds for the two additional pairs $(1, \widetilde{H}_4)$ in $S_4$ and $(1, \widetilde{H}_5)$ in $S_5$ of \cite[Section~3.11]{Lus19} (whose quotients are non-abelian dihedral of order $8$), as well as for the alternating-group pairs $(A_n, S_n)$ in $S_n$ for every $n \ge 0$ (which lie outside $\Theta_c$ for $n \ge 3$).
+\end{enumerate}
+
+\end{theorem}
+
+Combining Theorem~1.4(1) and Corollary~1.3(4) with the published based-algebra isomorphism $(\mathbb{C} \otimes_{\mathbb{Z}} J_c, \{t_w : w \in c\}) \xrightarrow{\sim} (\mathcal{A}_{\mathcal{G}_c}(X_c), \mathcal{B}_{\mathcal{G}_c}(X_c))$ of G.~Lusztig \cite{Lus87b} and Bezrukavnikov, Finkelberg, and Ostrik \cite[Theorem~4]{BFO09} (as invoked in \cite[Section~7.3(a)]{Lus25}) immediately resolves G.~Lusztig's exceptional-type positivity expectation \cite[Section~7.5(c)]{Lus25} (and \cite[v1, Conjecture 0.3]{Lus25}) in the affirmative, and upgrades $\mathbb{R}_{\ge 0}$ positivity to $\mathbb{Z}_{\ge 0}$ integral positivity.
+
+\begin{corollary}[Consequence for exceptional Weyl groups via {\cite[Theorem~4]{BFO09}}]
+For every two-sided cell $c$ of an exceptional Weyl group $W$ of type $G_2$, $F_4$, $E_6$, $E_7$, or $E_8$, under the based-algebra equivalence $\mathbb{C} \otimes_{\mathbb{Z}} J_c \cong \mathcal{A}_{\mathcal{G}_c}(X_c)$ of \cite[Theorem~4]{BFO09} and \cite[Section~7.3(a)]{Lus25}, every new representation of $W$ in $\mathrm{Mod}_c(W)$ is integrally positive (and in particular positive) over $(\mathbb{C} \otimes_{\mathbb{Z}} J_c, \{t_w : w \in c\})$.
+\end{corollary}
+
+To disclose the exact boundary between unconditional self-contained proofs and published input: Theorem~1.1, Theorem~1.2, Corollary~1.3, Theorem~1.4, and Theorem~1.6 below are proved in full from first principles and formally verified end-to-end in Lean without any dependence on \cite{BFO09}, whereas Corollary~1.5 for types $F_4$, $E_6$, $E_7$, and $E_8$ invokes the published theorem \cite[Theorem~4]{BFO09} (whose geometric proof uses perverse sheaves on the affine flag variety) solely to supply the based-algebra isomorphism $\mathbb{C} \otimes_{\mathbb{Z}} J_c \cong \mathcal{A}_{\mathcal{G}_c}(X_c)$ for the non-trivial cells in those four types. For exceptional type $G_2$, we eliminate even \cite[Theorem~4]{BFO09} entirely by constructing $\mathcal{H}(W(G_2))$, its bar-invariant Kazhdan-Lusztig basis $\{c_w\}$, the $a$-function and structure constants $\gamma_{x, y, z^{-1}}$, the asymptotic Hecke algebra $J(W(G_2))$ over $\mathbb{C}$, the explicit basis-preserving isomorphism $J(W(G_2)) \xrightarrow{\sim} \mathbb{C} \times \mathcal{A}_{S_3}(X_{G_2}) \times \mathbb{C}$ with $|X_{G_2}| = 4$, and Lusztig's algebra isomorphism $\psi : \mathbb{C}[W(G_2)] \xrightarrow{\sim} J(W(G_2))$ completely from scratch.
+
+\begin{theorem}[Unconditional direct resolution for exceptional type $G_2$, independent of \cite{BFO09}]
+Let $W(G_2) = \langle s_1, s_2 \mid s_1^2 = s_2^2 = (s_1 s_2)^6 = 1 \rangle$ be the Weyl group of exceptional type $G_2$ of order $12$, let $\mathcal{H}(W(G_2))$ be its generic Iwahori-Hecke algebra over $\mathbb{Z}[v, v^{-1}]$ with Kazhdan-Lusztig basis $\{c_w : w \in W(G_2)\}$, and let $J(W(G_2))$ be the resulting complexified asymptotic Iwahori-Hecke algebra with canonical basis $\{t_w : w \in W(G_2)\}$.
+\begin{enumerate}
+\item The $a$-function takes values $a(1) = 0$, $a(w) = 1$ on the $10$ middle-cell elements $c_{\mathrm{mid}} = W(G_2) \setminus \{1, w_0\}$ (where $w_0 = (s_1 s_2)^3$), and $a(w_0) = 6$; the Duflo (distinguished) involutions are $\{1, s_1, s_2, w_0\}$; and the middle-cell leading coefficients $\gamma_{x, y, z^{-1}} \in \{0, 1\}$ obey the exact truncated Chebyshev (level-$4$ $\mathfrak{sl}_2$ Verlinde) fusion rule (31).
+\item For the $4$-element $S_3$-set $X_{G_2} = \{\infty\} \sqcup \{0, 1, 2\}$ (isomorphic to $S_3/S_3 \sqcup S_3/H_{21}$), there is an explicit unital $\mathbb{C}$-algebra isomorphism
+\begin{equation}\tag{9}
+\Xi : J(W(G_2)) \xrightarrow{\;\sim\;} \mathbb{C} \times \mathcal{A}_{S_3}(X_{G_2}) \times \mathbb{C}
+\end{equation}
+mapping $t_1 \mapsto (1, 0, 0)$, $t_{w_0} \mapsto (0, 0, 1)$, and mapping the $10$ middle-cell basis elements $\{t_w : w \in c_{\mathrm{mid}}\}$ bijectively onto $\{0\} \times \mathcal{B}_{S_3}(X_{G_2}) \times \{0\}$, together with a bijective unital $\mathbb{C}$-algebra isomorphism $\psi : \mathbb{C}[W(G_2)] \xrightarrow{\sim} J(W(G_2))$ derived from the $v = 1$ specialization of Lusztig's homomorphism $\phi : \mathcal{H}(W(G_2)) \to J(W(G_2)) \otimes_{\mathbb{Z}} \mathbb{Z}[v, v^{-1}]$.
+\item All six new representations of $W(G_2)$---namely the sign representation $\mathrm{sgn}$ in $c_0 = \{1\}$ ($\dim 1$), the trivial representation $\mathbf{1}$ in $c_6 = \{w_0\}$ ($\dim 1$), and the four middle-cell representations attached to $\Theta_{c_{\mathrm{mid}}} = \{(1, S_3), (1, H_{21}), (H_{21}, H_{21}), (S_3, S_3)\}$ of dimensions $2, 3, 5, 5$ (and indeed $\Xi_{\mathrm{mid}}^* E_{H, H'}(X_{G_2})$ for all eight normal pairs $H \trianglelefteq H' \le S_3$)---are integrally positive, and hence positive, over $(J(W(G_2)), \{t_w : w \in W(G_2)\})$.
+\item Conversely, none of the three non-special irreducible representations $\varepsilon_1$ ($\dim 1$), $V_2$ ($\dim 2$), and $\varepsilon_2$ ($\dim 1$) of $W(G_2)$ is positive over $(J(W(G_2)), \{t_w : w \in W(G_2)\})$.
+\end{enumerate}
+
+\end{theorem}
+
+\subsection{Proof idea and relation to prior work}
+
+The key conceptual observation behind Theorem~1.1 is direct. For a subgroup $H \le G$, the complexified Grothendieck group $M = \mathbb{C} \otimes_{\mathbb{Z}} K_H(X)$ is already an integrally positive left $\mathcal{A}_G(X)$-module via restriction-convolution $[V] \star_H [F]$: every $G$-equivariant bundle $V$ on $X \times X$ carries $H$-equivariance by restriction, and the bundle $V \star_H F$ decomposes as a nonnegative integer combination of the canonical basis $\mathcal{B}_H(X)$ of irreducible $H$-equivariant bundles on $X$ (this yields the constructible module $E_{H, H}(X)$ of \cite{Lus84,Ost03}). When $H$ is \emph{normal} in a larger subgroup $H' \le G$, each $k \in H'$ acts on $H$-equivariant bundles $F$ on $X$ by simultaneously translating fibers from $k^{-1} \cdot x$ to $x$ and twisting the $H$-transport by $h \mapsto k^{-1} h k \in H$. Two structural properties hold simultaneously:
+
+\begin{itemize}
+\item \emph{Basis permutation and $G$-intertwining.} This twisted action permutes the finite canonical basis $\mathcal{B}_H(X)$ (with $H$ acting trivially, so $H'/H$ acts by basis permutations) and commutes with left convolution by every $[V] \in \mathcal{B}_G(X)$, precisely because $V$ is equivariant for the \emph{ambient} group $G \supseteq H'$ rather than merely for $H$. Whenever a family of nonnegative-integer matrices commutes with a permutation representation of a finite group on the standard basis, its restriction to the invariant subspace has nonnegative-integer entries in the \emph{orbit-sum basis} $e_\omega = \sum_{b \in \omega} b$, with $(e_\omega, e_{\omega'})$-entry $\sum_{b' \in \omega'} \langle b_0, [V] \star_H b' \rangle \in \mathbb{Z}_{\ge 0}$ independent of $b_0 \in \omega$.
+\item \emph{Exact character match with Lusztig's $E_{H, H'}(X)$.} Averaging over $k \in H'$ gives $\mathrm{tr}([V] \mid M^{H'}) = |H'|^{-1} \sum_{k \in H'} \mathrm{tr}([V] \circ c_k \mid M)$. Evaluating each $\mathrm{tr}([V] \circ c_k \mid M)$ via the second orthogonality relation for irreducible $H$-equivariant bundles converts the sum over $\mathcal{B}_H(X)$ into a sum over commuting pairs $(a, z) \in H \times H'$ and fixed points $x \in X^a$:
+\end{itemize}
+
+\begin{equation}\tag{10}
+\mathrm{tr}\bigl(1 \otimes [V] \bigm| M^{H'}\bigr) = \frac{1}{|H'|} \sum_{\substack{(a, z) \in H \times H' \\ az = za}} \sum_{x \in X^a} \mathrm{tr}\bigl(\alpha_a^V \bigm| V_{(x, z \cdot x)}\bigr).
+\end{equation}
+
+On the other hand, using $H \trianglelefteq H'$ again, the character of $Z_G(a)$ on the coset image $I_a(H, H')$ in (1) collapses to the uniform formula $\chi_{S_{a; H, H'}}(z) = |H'|^{-1}\,|\{u \in G : u^{-1} a u \in H,\; u^{-1} z u \in H'\}|$. Inserting this into $\sum_{(a, \rho)} m_{H, H'}(a, \rho)\,\mathrm{tr}(1 \otimes [V] \mid V_{a, \rho})$ via (7) and re-indexing by conjugation reproduces the exact right-hand side of (10). By semisimplicity of $\mathcal{A}_G(X)$ (Theorem~1.2), equality of traces on all bundle classes implies $M^{H'} \cong E_{H, H'}(X)$ as $\mathcal{A}_G(X)$-modules.
+
+Notice how this unifies the previously disparate proofs in the literature: at $(H, H') = (1, G)$, $K_1(X) = \mathbb{Z}[X]$ has the point-skyscraper basis and $(K_1(X))^G = \mathbb{Z}[G \backslash X]$ recovers G.~Lusztig's orbit-space model \cite[Section~4.2]{Lus18} for the special representation; at $H = H'$, $H'/H = 1$ recovers the constructible module $K_H(X)$ of \cite{Lus84,Ost03}; and when $G = (\mathbb{Z}/2\mathbb{Z})^d$ and $M \le P \le G$, normality is automatic and $(\mathbb{C} \otimes_{\mathbb{Z}} K_M(X))^{P/M}$ gives a non-inductive, nonnegative-integer realization of every module $E_{M, P}(X)$ of \cite[Sections~4.7 and 6.3]{Lus25}, while bypassing the abelian restriction entirely so that all $43$ exceptional pairs of \cite[Sections~3.2--3.8]{Lus19} (including non-abelian $H'/H \cong S_3$ in $E_8$) fall out simultaneously. We also note that G.~Lusztig's subsequent preprint \cite{Lus26} constructs bipositive bases of the non-abelian Fourier-transform spaces attached to $S_n$ ($1 \le n \le 5$) using the functions $s_{H, H'; \Gamma}$, and does not address $\mathcal{A}_G(X)$-module or $J_c$-module positivity.
+
+The remainder of the paper is organized as follows. Section~2 sets up $G$-equivariant vector bundles, the convolution algebra $\mathcal{A}_G(X)$, and the self-contained proof of Theorem~1.2. Section~3 proves Theorem~1.1 (including the dimension formula (5)) and discusses the twin roles of normality $H \trianglelefteq H'$. Section~4 derives Corollary~1.3. Section~5 treats all seven exceptional cell families (Theorem~1.4 and Corollary~1.5), tabulating all $43$ pairs of $\Theta_c$ and extensions beyond $\Theta_c$. Section~6 presents the complete self-contained proof of Theorem~1.6 for type $G_2$, including explicit $3 \times 3$ matrices in $\mathbb{Z}_{\ge 0}$ for all $10$ middle-cell basis elements $t_w$ on the strictly interpolating module $E_{1, H_{21}}(X_{G_2}) \cong V_1 \oplus \varepsilon_1$. Section~7 documents the Lean formalization.
+
+\section{Equivariant vector bundles and Artin-Wedderburn theory for $K_G(X \times X)$}
+
+\subsection{Finite-group characters and equivariant vector bundles}
+
+Throughout Sections~2--4, let $G$ be a finite group and let $Y$ and $X$ be finite left $G$-sets. For a finite group $K$, we write $\mathrm{Irr}(K)$ for the finite set of isomorphism classes of irreducible finite-dimensional complex representations of $K$, and $\chi_\rho(k) = \mathrm{tr}(\rho(k))$ for the character of $\rho \in \mathrm{Irr}(K)$. Recall the standard Maschke, Schur, and character orthogonality relations over $\mathbb{C}$ (all proved from first principles in Section~1 of the accompanying Lean formalization from the fundamental theorem of algebra and operator traces): every finite-dimensional $\mathbb{C}[K]$-module is semisimple; every $K$-equivariant endomorphism of an irreducible module is scalar; for $\rho, \sigma \in \mathrm{Irr}(K)$ and $g_1, g_2 \in K$,
+
+\begin{equation}\tag{11}
+\frac{1}{|K|} \sum_{k \in K} \chi_\sigma(k)\,\chi_\rho(k^{-1}) = \delta_{\rho, \sigma}, \qquad \sum_{\rho \in \mathrm{Irr}(K)} \chi_\rho(g_1)\,\chi_\rho(g_2^{-1}) = \bigl|\{k \in K : k g_1 k^{-1} = g_2\}\bigr|;
+\end{equation}
+
+for any finite-dimensional complex $K$-representation $S$ and $\rho \in \mathrm{Irr}(K)$, $\dim_{\mathbb{C}} \mathrm{Hom}_K(S, \rho) = |K|^{-1} \sum_{k \in K} \chi_S(k)\,\chi_\rho(k^{-1})$; and $\sum_{\rho \in \mathrm{Irr}(K)} (\dim \rho)^2 = |K|$. Note also that since every $k \in K$ has finite order $m = |K| \ge 1$, the eigenvalues of $\rho(k)$ are $m$-th roots of unity, so $\chi_\rho(k^{-1}) = \overline{\chi_\rho(k)}$.
+
+\begin{definition}[Equivariant vector bundles and $K_G(Y)$]
+A \emph{(complex, finite-dimensional) $G$-equivariant vector bundle} $V$ on a finite left $G$-set $Y$ consists of a finite-dimensional $\mathbb{C}$-vector space $V_y$ for each $y \in Y$ together with $\mathbb{C}$-linear transport maps $\alpha_g^V(y, y') : V_y \to V_{y'}$ whenever $g \in G$ and $g \cdot y = y'$, satisfying $\alpha_1^V(y, y) = \mathrm{id}_{V_y}$ and $\alpha_{g_1}^V(y', y'') \circ \alpha_{g_2}^V(y, y') = \alpha_{g_1 g_2}^V(y, y'')$ whenever $g_2 \cdot y = y'$ and $g_1 \cdot y' = y''$. A morphism $f : V \to W$ is a family of $\mathbb{C}$-linear maps $f_y : V_y \to W_y$ commuting with all transport maps; it is an isomorphism if every $f_y$ is bijective. A $G$-equivariant bundle $V$ is \emph{nonzero} if $V_y \neq 0$ for some $y \in Y$, and \emph{irreducible} if it is nonzero and every $G$-invariant subbundle $U \le V$ (i.e. subspaces $U_y \le V_y$ satisfying $\alpha_g^V(y, g \cdot y)(U_y) \subseteq U_{g \cdot y}$) satisfies $U = 0$ or $U = V$.
+\end{definition}
+
+The \emph{equivariant Grothendieck group} $K_G(Y)$ is the quotient of the free abelian group on isomorphism classes $[V]$ of $G$-equivariant vector bundles on $Y$ by the subgroup generated by $[V_2] - [V_1] - [V_3]$ for all equivariant short exact sequences $0 \to V_1 \to V_2 \to V_3 \to 0$. Averaging a fiberwise linear splitting over $G$ shows that every equivariant short exact sequence splits: $V_2 \cong V_1 \oplus V_3$. For each $a \in G$ and $y \in Y$, define the \emph{equivariant fiber trace}
+
+\begin{equation}\tag{12}
+\tau_V(a, y) := \begin{cases} \mathrm{tr}\bigl(\alpha_a^V(y, y) \bigm| V_y\bigr) & \text{if } a \cdot y = y, \\ 0 & \text{if } a \cdot y \neq y. \end{cases}
+\end{equation}
+
+Directly from the definition, $\tau_V(g a g^{-1}, g \cdot y) = \tau_V(a, y)$ by cyclic invariance of the trace.
+
+\begin{lemma}[Classification and second orthogonality of irreducible equivariant bundles]
+Let $K$ be a finite group acting on a finite set $Y$, and fix a representative $y_\omega \in \omega$ with stabilizer $K_\omega := \mathrm{Stab}_K(y_\omega)$ for each orbit $\omega \in K \backslash Y$.
+\begin{enumerate}
+\item For each $\omega \in K \backslash Y$ and each finite-dimensional complex representation $W$ of $K_\omega$, the induced bundle $\mathrm{Ind}_{K_\omega}^K(y_\omega, W)$ on $Y$---with fiber $\{f : \{u \in K : u \cdot y_\omega = y\} \to W \mid f(us) = s^{-1} \cdot f(u) \;\forall s \in K_\omega\}$ at $y \in Y$ (zero for $y \notin \omega$) and transport $(k \cdot f)(u) = f(k^{-1} u)$---has fiber trace
+\begin{equation}\tag{13}
+\tau_{\mathrm{Ind}_{K_\omega}^K(y_\omega, W)}(a, y) = \frac{1}{|K_\omega|} \sum_{\substack{u \in K \\ u \cdot y_\omega = y,\; u^{-1} a u \in K_\omega}} \chi_W(u^{-1} a u).
+\end{equation}
+\item The assignment $(\omega, \rho) \mapsto [\mathrm{Ind}_{K_\omega}^K(y_\omega, \rho)]$ defines a bijection from $\bigsqcup_{\omega \in K \backslash Y} \mathrm{Irr}(K_\omega)$ onto the set $\mathcal{B}_K^{\mathrm{irr}}(Y)$ of isomorphism classes of irreducible $K$-equivariant vector bundles on $Y$. Every $K$-equivariant vector bundle $V$ decomposes into a finite direct sum of irreducibles with uniquely determined multiplicities $\mu_b(V) = \dim_{\mathbb{C}} \mathrm{Hom}_{K, Y}(b, V) \in \mathbb{Z}_{\ge 0}$, so $K_K(Y)$ is free abelian with basis $\mathcal{B}_K^{\mathrm{irr}}(Y)$ and $[V] = \sum_{b \in \mathcal{B}_K^{\mathrm{irr}}(Y)} \mu_b(V)\, b$.
+\item (Bundle second orthogonality). For any $a_1, a_2 \in K$ and $y_1, y_2 \in Y$ with $a_1 \cdot y_1 = y_1$ and $a_2 \cdot y_2 = y_2$,
+\begin{equation}\tag{14}
+\sum_{b \in \mathcal{B}_K^{\mathrm{irr}}(Y)} \tau_b(a_1, y_1)\,\tau_b(a_2^{-1}, y_2) = \bigl|\bigl\{h \in K : h \cdot y_1 = y_2,\; h a_1 h^{-1} = a_2\bigr\}\bigr|.
+\end{equation}
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+(1) If $y \notin \omega$, both sides of (13) vanish. If $y = u_0 \cdot y_\omega$ with $u_0 \in K$, evaluation at $u_0$ yields a $\mathbb{C}$-linear isomorphism $\mathrm{Ind}_{K_\omega}^K(y_\omega, W)_y \xrightarrow{\sim} W$. If $a \cdot y = y$, then $s_0 := u_0^{-1} a u_0 \in K_\omega$ and $\alpha_a$ corresponds to $s_0$ on $W$, giving $\tau(a, y) = \chi_W(u_0^{-1} a u_0)$. Every $u \in K$ with $u \cdot y_\omega = y$ has the form $u = u_0 s$ with $s \in K_\omega$, for which $u^{-1} a u = s^{-1} s_0 s \in K_\omega$ and $\chi_W(u^{-1} a u) = \chi_W(s_0)$; since there are $|K_\omega|$ such $u$, (13) follows. (If $a \cdot y \neq y$, the index set in (13) is empty.)
+
+(2) Restricting any bundle $V$ supported on $\omega$ to $V_{y_\omega}$ defines an equivalence with finite-dimensional complex $K_\omega$-representations, quasi-inverse to $\mathrm{Ind}_{K_\omega}^K(y_\omega, -)$: for $f \in \mathrm{Ind}_{K_\omega}^K(y_\omega, V_{y_\omega})_y$ and $y = u \cdot y_\omega$, the map $f \mapsto \alpha_u^V(y_\omega, y)(f(u))$ is independent of $u$ and $K$-equivariant. Decomposing $V = \bigoplus_{\omega \in K \backslash Y} V|_\omega$ according to orbits and applying Maschke's theorem and Schur's lemma to each $V_{y_\omega}$ gives the bijection, complete reducibility, unique multiplicities $\mu_b(V) = \dim_{\mathbb{C}} \mathrm{Hom}_{K, Y}(b, V)$, and the free $\mathbb{Z}$-basis of $K_K(Y)$, since $\mu_b(V_1 \oplus V_3) = \mu_b(V_1) + \mu_b(V_3)$ vanishes on all split short exact sequence relations.
+
+(3) Re-index the left-hand side of (14) by $(\omega, \rho)$ using (2) and expand each factor by (13). Note that $u_2 \cdot y_\omega = y_2$ and $a_2 \cdot y_2 = y_2$ force $u_2^{-1} a_2 u_2 \in K_\omega$ and $u_2^{-1} a_2^{-1} u_2 = (u_2^{-1} a_2 u_2)^{-1} \in K_\omega$, and similarly for $(u_1, a_1, y_1)$. If $y_1 \notin \omega$, every term vanishes; if $y_1 \in \omega$ and $y_2 \notin \omega$, both sides of the $\omega$-summand and the right-hand side of (14) vanish. For the unique orbit $\omega$ containing $y_1$ (writing $U_i = \{u \in K : u \cdot y_\omega = y_i\}$), summing over $\rho \in \mathrm{Irr}(K_\omega)$ via (11) gives
+
+\[
+\frac{1}{|K_\omega|^2} \sum_{u_1 \in U_1} \sum_{u_2 \in U_2} \bigl|\bigl\{s \in K_\omega : s (u_1^{-1} a_1 u_1) s^{-1} = u_2^{-1} a_2 u_2\bigr\}\bigr|.
+\]
+
+For each fixed $u_1 \in U_1$, assign to a pair $(u_2, s) \in U_2 \times K_\omega$ satisfying $s u_1^{-1} a_1 u_1 s^{-1} = u_2^{-1} a_2 u_2$ the element $h := u_2 s u_1^{-1} \in K$. Then $h \cdot y_1 = u_2 s \cdot y_\omega = u_2 \cdot y_\omega = y_2$ and $h a_1 h^{-1} = u_2 (s u_1^{-1} a_1 u_1 s^{-1}) u_2^{-1} = a_2$. Conversely, for each such $h$ and every $s \in K_\omega$, the unique element $u_2 := h u_1 s^{-1}$ satisfies $u_2 \cdot y_\omega = h u_1 \cdot y_\omega = h \cdot y_1 = y_2$ and $u_2^{-1} a_2 u_2 = s u_1^{-1} (h^{-1} a_2 h) u_1 s^{-1} = s u_1^{-1} a_1 u_1 s^{-1}$, so every fiber over $h$ has exact cardinality $|K_\omega|$. Since $|U_1| = |K_\omega|$ as well, the two factors of $|K_\omega|$ cancel with $|K_\omega|^{-2}$ to yield the right-hand side of (14).
+
+\end{proof}
+
+\subsection{Convolution product and Artin-Wedderburn decomposition}
+
+Let $X$ be a finite left $G$-set and endow $X \times X$ with the diagonal action $g \cdot (x, y) = (g \cdot x, g \cdot y)$. For $G$-equivariant vector bundles $V, W$ on $X \times X$, their \emph{convolution} $V \star W$ has fibers and transport maps
+
+\begin{equation}\tag{15}
+(V \star W)_{(x, z)} := \bigoplus_{y \in X} V_{(x, y)} \otimes_{\mathbb{C}} W_{(y, z)}, \qquad \alpha_g^{V \star W}\bigl((v_y \otimes w_y)_y\bigr)_{y'} := \alpha_g^V(v_{g^{-1} \cdot y'}) \otimes \alpha_g^W(w_{g^{-1} \cdot y'}),
+\end{equation}
+
+for $g \cdot (x, z) = (x', z')$. Direct distribution of $\otimes_{\mathbb{C}}$ over $\oplus$ and associativity of $\otimes_{\mathbb{C}}$ make $\star$ associative up to equivariant isomorphism, bi-additive on split short exact sequences, and unital with unit the diagonal bundle $\mathbf{1}_X$ supported on $\{(x, x) : x \in X\}$ with fiber $\mathbb{C}$ and trivial transport. Hence $\star$ descends to an associative unital ring structure on $K_G(X \times X)$ and a finite-dimensional unital $\mathbb{C}$-algebra structure on $\mathcal{A}_G(X) = \mathbb{C} \otimes_{\mathbb{Z}} K_G(X \times X)$, with $\mathbb{C}$-basis $\mathcal{B}_G(X) = \{1 \otimes b : b \in \mathcal{B}_G^{\mathrm{irr}}(X \times X)\}$. Note that if $a \cdot x = x$ and $a \cdot z = z$, then the $y$-summand of $(V \star W)_{(x, z)}$ is preserved by $\alpha_a^{V \star W}$ if and only if $a \cdot y = y$, whereas off-diagonal summands contribute $0$ to the trace; since $\mathrm{tr}(A \otimes B) = \mathrm{tr}(A)\,\mathrm{tr}(B)$,
+
+\begin{equation}\tag{16}
+\tau_{V \star W}(a, (x, z)) = \sum_{y \in X^a} \tau_V(a, (x, y))\,\tau_W(a, (y, z)) \qquad (x, z \in X^a).
+\end{equation}
+
+\begin{definition}[Positive and integrally positive modules]
+Let $A$ be a $\mathbb{C}$-algebra, let $B \subseteq A$ be a distinguished subset, and let $M$ be a left $A$-module that is a $\mathbb{C}$-vector space compatibly with the $\mathbb{C}$-algebra structure. We say that $M$ is \emph{positive} (respectively, \emph{integrally positive}) with respect to $B$ if there exist $n \in \mathbb{Z}_{\ge 0}$ and a $\mathbb{C}$-basis $(e_1, \dots, e_n)$ of $M$ such that for every $b \in B$ and all $1 \le i, j \le n$, there exists $r \in \mathbb{R}$ with $r \ge 0$ and $(b \cdot e_j)_i = r$ (respectively, there exists $m \in \mathbb{Z}_{\ge 0}$ with $(b \cdot e_j)_i = m$), where $(b \cdot e_j)_i \in \mathbb{C}$ is the $e_i$-coordinate of $b \cdot e_j$. Plainly integral positivity implies positivity.
+\end{definition}
+
+We now construct the simple modules $V_{a, \rho}$ and prove Theorem~1.2. Fix a set $\mathcal{C}(G)$ of representatives of the conjugacy classes of $G$, and let $\mathcal{M}(G) = \{(a, \rho) : a \in \mathcal{C}(G),\; \rho \in \mathrm{Irr}(Z_G(a))\}$. For each $a \in \mathcal{C}(G)$, the centralizer $Z_G(a)$ preserves the fixed-point set $X^a = \{x \in X : a \cdot x = x\}$ and therefore acts on the complex function space $\mathbb{C}[X^a] = \{f : X^a \to \mathbb{C}\}$ by $(z \cdot f)(x) = f(z^{-1} \cdot x)$. For each $G$-equivariant bundle $V$ on $X \times X$, define $T_{V, a} \in \mathrm{End}_{\mathbb{C}}(\mathbb{C}[X^a])$ by
+
+\begin{equation}\tag{17}
+(T_{V, a} f)(x) := \sum_{y \in X^a} \tau_V(a, (x, y))\, f(y) \qquad (x \in X^a).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~1.2]
+First, $T_{V, a}$ commutes with the $Z_G(a)$-action on $\mathbb{C}[X^a]$: for $z \in Z_G(a)$ and $x \in X^a$, we have $z a z^{-1} = a$, so $\tau_V(a, (z^{-1} \cdot x, y)) = \tau_V(a, (x, z \cdot y))$, and substituting $y' = z \cdot y \in X^a$ gives $T_{V, a}(z \cdot f)(x) = (z \cdot T_{V, a} f)(x)$. Therefore post-composition $L_{V, (a, \rho)}(\varphi) := T_{V, a} \circ \varphi$ preserves the intertwiner space $V_{a, \rho} := \mathrm{Hom}_{Z_G(a)}(\rho, \mathbb{C}[X^a])$. For the diagonal bundle $\mathbf{1}_X$, $\tau_{\mathbf{1}_X}(a, (x, y)) = \delta_{x, y}$, so $T_{\mathbf{1}_X, a} = \mathrm{id}$; for $V_1 \oplus V_3$, $\tau_{V_1 \oplus V_3} = \tau_{V_1} + \tau_{V_3}$; and for $V \star W$, (16) gives $T_{V \star W, a} = T_{V, a} \circ T_{W, a}$ (matrix multiplication of the kernels $\tau_V(a, (-, -))$ and $\tau_W(a, (-, -))$). Hence $[V] \mapsto L_{V, (a, \rho)}$ descends to a unital $\mathbb{C}$-algebra homomorphism $\Phi_{(a, \rho)} : \mathcal{A}_G(X) \to \mathrm{End}_{\mathbb{C}}(V_{a, \rho})$, and assembling all $(a, \rho) \in \mathcal{M}(G)$ yields the unital $\mathbb{C}$-algebra homomorphism $\Phi_{G, X}$ in (6).
+
+Next we verify the trace formula (7). Decompose $\mathbb{C}[X^a]$ into $Z_G(a)$-isotypic components via the orthogonal central idempotents $P_\sigma := \frac{\dim \sigma}{|Z_G(a)|} \sum_{z \in Z_G(a)} \chi_\sigma(z^{-1})\, z \in \mathrm{End}_{\mathbb{C}}(\mathbb{C}[X^a])$ ($\sigma \in \mathrm{Irr}(Z_G(a))$). By Schur's lemma, the evaluation map $\bigoplus_{\sigma \in \mathrm{Irr}(Z_G(a))} V_{a, \sigma} \otimes_{\mathbb{C}} W_\sigma \to \mathbb{C}[X^a]$, $\varphi \otimes w \mapsto \varphi(w)$ (where $W_\sigma$ is the underlying space of $\sigma$), is a $Z_G(a)$-equivariant isomorphism intertwining $\bigoplus_\sigma L_{V, (a, \sigma)} \otimes \mathrm{id}_{W_\sigma}$ with $T_{V, a}$ and projecting onto the $\rho$-summand under $P_\rho$. On $V_{a, \rho} \otimes_{\mathbb{C}} W_\rho$, $P_\rho$ acts as the identity and $L_{V, (a, \rho)} \otimes \mathrm{id}_{W_\rho}$ has trace $(\dim \rho)\,\mathrm{tr}(L_{V, (a, \rho)})$, while on all other summands $P_\rho = 0$. Therefore
+
+\[
+(\dim \rho)\,\mathrm{tr}\bigl(L_{V, (a, \rho)}\bigr) = \mathrm{tr}\bigl(T_{V, a} \circ P_\rho \bigm| \mathbb{C}[X^a]\bigr) = \frac{\dim \rho}{|Z_G(a)|} \sum_{z \in Z_G(a)} \chi_\rho(z^{-1})\,\mathrm{tr}\bigl(T_{V, a} \circ z \bigm| \mathbb{C}[X^a]\bigr).
+\]
+
+Since $\dim \rho \ge 1$, we may cancel $\dim \rho$. Evaluating $\mathrm{tr}(T_{V, a} \circ z \mid \mathbb{C}[X^a])$ in the delta-function basis $\{\delta_x : x \in X^a\}$ gives $\sum_{x \in X^a} (T_{V, a}(\delta_{z \cdot x}))(x) = \sum_{x \in X^a} \tau_V(a, (x, z \cdot x))$, which is (7).
+
+To prove that $\Phi_{G, X}$ is bijective, we first show injectivity and then compare $\mathbb{C}$-dimensions. Suppose $t = \sum_{b \in \mathcal{B}_G^{\mathrm{irr}}(X \times X)} c_b (1 \otimes b) \in \ker \Phi_{G, X}$ ($c_b \in \mathbb{C}$), and write $\tau_t(a, (x, y)) := \sum_b c_b\,\tau_b(a, (x, y))$. For every $a \in \mathcal{C}(G)$, since $\Phi_{(a, \rho)}(t) = 0$ for all $\rho \in \mathrm{Irr}(Z_G(a))$, the operator $T_{t, a} = \sum_b c_b T_{b, a}$ vanishes on every isotypic summand $V_{a, \rho} \otimes_{\mathbb{C}} W_\rho$, hence $T_{t, a} = 0$ on $\mathbb{C}[X^a]$, so $\tau_t(a, (x, y)) = 0$ for all $x, y \in X^a$. By conjugation invariance, $\tau_t(g, p) = 0$ for \emph{every} $g \in G$ and $p \in (X \times X)^g$. Fix $b_0 \in \mathcal{B}_G^{\mathrm{irr}}(X \times X)$ represented by $\mathrm{Ind}_{G_\omega}^G(p_\omega, \rho_0)$ with $p_\omega \in \omega \in G \backslash (X \times X)$ and $\rho_0 \in \mathrm{Irr}(G_\omega)$. Using (13) and (11), for every $b = [\mathrm{Ind}_{G_{\omega'}}^G(p_{\omega'}, \rho')] \in \mathcal{B}_G^{\mathrm{irr}}(X \times X)$,
+
+\[
+\frac{1}{|G_\omega|} \sum_{s \in G_\omega} \tau_b(s, p_\omega)\,\chi_{\rho_0}(s^{-1}) = \delta_{b, b_0}:
+\]
+
+indeed, if $\omega' \neq \omega$ then $\tau_b(s, p_\omega) = 0$ for all $s \in G_\omega$, whereas if $\omega' = \omega$ then the restriction of $b$ to $p_\omega$ is $\rho'$, so $\tau_b(s, p_\omega) = \chi_{\rho'}(s)$ and $|G_\omega|^{-1} \sum_{s \in G_\omega} \chi_{\rho'}(s)\,\chi_{\rho_0}(s^{-1}) = \delta_{\rho', \rho_0}$ by (11). Summing with coefficients $c_b$ gives $c_{b_0} = |G_\omega|^{-1} \sum_{s \in G_\omega} \tau_t(s, p_\omega)\,\chi_{\rho_0}(s^{-1}) = 0$. Thus $t = 0$ and $\Phi_{G, X}$ is injective.
+
+Finally, we equate $\dim_{\mathbb{C}} \mathcal{A}_G(X)$ with $\sum_{(a, \rho) \in \mathcal{M}(G)} (\dim_{\mathbb{C}} V_{a, \rho})^2$ by double-counting the set of commuting fixing quadruples
+
+\begin{equation}\tag{18}
+\mathcal{Q} := \bigl\{(g, h, x, y) \in G \times G \times X \times X : gh = hg,\; g \cdot x = x,\; g \cdot y = y,\; h \cdot x = x,\; h \cdot y = y\bigr\}.
+\end{equation}
+
+On one hand, by Lemma~2.2(2), $\dim_{\mathbb{C}} \mathcal{A}_G(X) = |\mathcal{B}_G^{\mathrm{irr}}(X \times X)| = \sum_{\omega \in G \backslash (X \times X)} |\mathrm{Irr}(G_\omega)|$. For each orbit $\omega$ (of size $|G|/|G_\omega|$), $|\mathrm{Irr}(G_\omega)|$ equals the number of conjugacy classes of $G_\omega$, which by Burnside's lemma equals $|G_\omega|^{-1}\,|\{(g, h) \in G_\omega^2 : gh = hg\}|$. Multiplying by $|\omega|\,|G_\omega| = |G|$ and summing over $p = (x, y) \in \omega$ yields $|G|\,\dim_{\mathbb{C}} \mathcal{A}_G(X) = |\mathcal{Q}|$. On the other hand, for each $a \in \mathcal{C}(G)$, writing $\chi_{X^a}(z) = |(X^a)^z|$ for the permutation character of $Z_G(a)$ on $\mathbb{C}[X^a]$, the decomposition $\mathbb{C}[X^a] \cong \bigoplus_\rho W_\rho^{\oplus \dim V_{a, \rho}}$ and character orthogonality (11) give
+
+\begin{align*}
+\sum_{\rho \in \mathrm{Irr}(Z_G(a))} (\dim_{\mathbb{C}} V_{a, \rho})^2
+  &= \frac{1}{|Z_G(a)|} \sum_{z \in Z_G(a)} |\chi_{X^a}(z)|^2 \\
+  &= \frac{1}{|Z_G(a)|}\,\bigl|\bigl\{(z, x, y) \in Z_G(a) \times X^a \times X^a : z \cdot x = x,\; z \cdot y = y\bigr\}\bigr|.
+\end{align*}
+
+Since the conjugacy class of $a$ has size $|G|/|Z_G(a)|$ and the inner count is constant on each conjugacy class, multiplying by $|G|$ and summing over $a \in \mathcal{C}(G)$ also equals $|\mathcal{Q}|$. Hence $\dim_{\mathbb{C}} \mathcal{A}_G(X) = \dim_{\mathbb{C}} \prod_{(a, \rho)} \mathrm{End}_{\mathbb{C}}(V_{a, \rho})$, so the injective linear map $\Phi_{G, X}$ is bijective.
+
+\end{proof}
+
+\begin{lemma}[Trace recognition of $\mathcal{A}_G(X)$-modules]
+Any two finite-dimensional left $\mathcal{A}_G(X)$-modules $M_1$ and $M_2$ satisfying $\mathrm{tr}(1 \otimes [V] \mid M_1) = \mathrm{tr}(1 \otimes [V] \mid M_2)$ for every $G$-equivariant vector bundle $V$ on $X \times X$ are isomorphic as left $\mathcal{A}_G(X)$-modules.
+\end{lemma}
+
+\begin{proof}
+Transporting along the $\mathbb{C}$-algebra isomorphism $\Phi_{G, X}$ of Theorem~1.2, set $R := \prod_{i \in I} \mathrm{End}_{\mathbb{C}}(W_i)$, where $I = \{(a, \rho) \in \mathcal{M}(G) : V_{a, \rho} \neq 0\}$ and $W_i = V_i$ has positive finite dimension $d_i \ge 1$. Choose a basis $(w_{i, 1}, \dots, w_{i, d_i})$ of each $W_i$ and let $E_i^{p, q} \in R$ be the elementary matrix unit in factor $i$ sending $w_{i, q} \mapsto w_{i, p}$ and vanishing elsewhere, satisfying $\sum_{i \in I} \sum_{p=1}^{d_i} E_i^{p, p} = 1$ and $E_i^{p, q} E_j^{p', q'} = \delta_{i, j} \delta_{q, p'} E_i^{p, q'}$. For any finite-dimensional $R$-module $M$, put $N_i := E_i^{1, 1} M$ ($n_i := \dim_{\mathbb{C}} N_i$). Direct matrix-unit multiplication verifies that the $\mathbb{C}$-linear map $\bigoplus_{i \in I} (W_i \otimes_{\mathbb{C}} N_i) \to M$ sending $\sum_{i, p} w_{i, p} \otimes u_{i, p} \mapsto \sum_{i, p} E_i^{p, 1} u_{i, p}$ is an $R$-module isomorphism with inverse $m \mapsto \sum_{i, p} w_{i, p} \otimes E_i^{1, p} m$, while $n_i = \dim_{\mathbb{C}}(E_i^{1, 1} M) = \mathrm{tr}(E_i^{1, 1} \mid M)$ since $E_i^{1, 1}$ is idempotent. Because $\mathcal{A}_G(X)$ is spanned over $\mathbb{C}$ by the classes $1 \otimes [V]$, our hypothesis gives $\mathrm{tr}(t \mid M_1) = \mathrm{tr}(t \mid M_2)$ for every $t \in \mathcal{A}_G(X)$; evaluating at $t = \Phi_{G, X}^{-1}(E_i^{1, 1})$ gives $\mathrm{tr}(E_i^{1, 1} \mid M_1) = \mathrm{tr}(E_i^{1, 1} \mid M_2)$ and thus $n_i(M_1) = n_i(M_2)$ for every $i \in I$, giving $M_1 \cong \bigoplus_{i \in I} W_i^{\oplus n_i} \cong M_2$ as $\mathcal{A}_G(X)$-modules.
+\end{proof}
+
+\section{Universal integral positivity for normal subgroup pairs}
+
+Let $G$ be a finite group, let $X$ be a finite left $G$-set, and let $H \le H' \le G$ be a \emph{normal pair} of subgroups: $H \le H'$ and $g h g^{-1} \in H$ for all $g \in H'$ and $h \in H$ (equivalently, $g^{-1} h g \in H$ for all $g \in H'$ and $h \in H$).
+
+\subsection{Coset image character and closed trace of $E_{H, H'}(X)$}
+
+\begin{lemma}[Character of the coset image representation $S_{a; H, H'}$]
+Let $H \trianglelefteq H' \le G$ and $a \in G$. Denote by $I_a(H, H') \subseteq (G/H')^a$ the image of $(G/H)^a \to (G/H')^a$, $gH \mapsto gH'$, and by $S_{a; H, H'} = \mathbb{C}[I_a(H, H')]$ its complex permutation representation for $Z_G(a)$ via $z \cdot (gH') = (zg)H'$. Then for every $z \in Z_G(a)$,
+\begin{equation}\tag{19}
+\chi_{S_{a; H, H'}}(z) = \frac{1}{|H'|}\,\bigl|\bigl\{u \in G : u^{-1} a u \in H,\; u^{-1} z u \in H'\bigr\}\bigr|.
+\end{equation}
+
+\end{lemma}
+
+\begin{proof}
+First observe that $I_a(H, H')$ is preserved by $Z_G(a)$: if $gH \in (G/H)^a$ (meaning $g^{-1} a g \in H$) and $z \in Z_G(a)$, then $(zg)^{-1} a (zg) = g^{-1} (z^{-1} a z) g = g^{-1} a g \in H$, so $(zg)H \in (G/H)^a$ and $z \cdot (gH') = (zg)H' \in I_a(H, H')$. In the delta-function basis of $\mathbb{C}[I_a(H, H')]$, the trace $\chi_{S_{a; H, H'}}(z)$ equals the cardinality of the fixed-point subset $I_a(H, H')^z = \{q \in I_a(H, H') : z \cdot q = q\}$.
+
+We claim that for any $u \in G$, the coset $uH'$ belongs to $I_a(H, H')^z$ if and only if $u^{-1} a u \in H$ and $u^{-1} z u \in H'$. In one direction, if $u^{-1} a u \in H$ and $u^{-1} z u \in H'$, then $uH \in (G/H)^a$ witnesses $uH' \in I_a(H, H')$, and $z u H' = u (u^{-1} z u) H' = u H'$. Conversely, if $uH' \in I_a(H, H')^z$, then $u^{-1} z u \in H'$ and there exists $g \in G$ with $g^{-1} a g \in H$ and $gH' = uH'$. Write $u = g k$ with $k \in H'$; because $H$ is normal in $H'$, we have $u^{-1} a u = k^{-1} (g^{-1} a g) k \in H$, proving the claim. Finally, each coset $q = uH' \in I_a(H, H')^z$ contains exactly $|H'|$ elements $u k$ ($k \in H'$), so $|\{u \in G : u^{-1} a u \in H,\; u^{-1} z u \in H'\}| = |H'|\,|I_a(H, H')^z|$, which gives (19).
+
+\end{proof}
+
+Note that $\chi_{S_{a; H, H'}}(z^{-1}) = \chi_{S_{a; H, H'}}(z)$, since $u^{-1} z^{-1} u = (u^{-1} z u)^{-1} \in H'$ if and only if $u^{-1} z u \in H'$.
+
+\begin{proposition}[Closed trace formula for $E_{H, H'}(X)$]
+Let $H \trianglelefteq H' \le G$, and define the finite-dimensional left $\mathcal{A}_G(X)$-module $E_{H, H'}(X) = \bigoplus_{(a, \rho) \in \mathcal{M}(G)} V_{a, \rho}^{\oplus m_{H, H'}(a, \rho)}$ with $m_{H, H'}(a, \rho) = \dim_{\mathbb{C}} \mathrm{Hom}_{Z_G(a)}(S_{a; H, H'}, \rho)$ as in (2) and (4). For every $G$-equivariant vector bundle $V$ on $X \times X$,
+\begin{equation}\tag{20}
+\mathrm{tr}\bigl(1 \otimes [V] \bigm| E_{H, H'}(X)\bigr) = \frac{1}{|H'|} \sum_{\substack{(a, z) \in H \times H' \\ az = za}} \sum_{x \in X^a} \tau_V(a, (x, z \cdot x)).
+\end{equation}
+
+\end{proposition}
+
+\begin{proof}
+By additivity of traces and Theorem~1.2 (equation (7)),
+
+\begin{align*}
+\mathrm{tr}\bigl(1 \otimes [V] \bigm| E_{H, H'}(X)\bigr)
+  &= \sum_{a_0 \in \mathcal{C}(G)} \frac{1}{|Z_G(a_0)|} \sum_{z \in Z_G(a_0)} \Biggl(\sum_{\rho \in \mathrm{Irr}(Z_G(a_0))} m_{H, H'}(a_0, \rho)\,\chi_\rho(z^{-1})\Biggr) \\
+  &\qquad \times \sum_{x \in X^{a_0}} \tau_V(a_0, (x, z \cdot x)).
+\end{align*}
+
+By complete reducibility of the $Z_G(a_0)$-module $S_{a_0; H, H'}$, the sum in parentheses is $\chi_{S_{a_0; H, H'}}(z^{-1}) = \chi_{S_{a_0; H, H'}}(z)$. Substituting Lemma~3.1 and interchanging the sums over $z \in Z_G(a_0)$ and $u \in G$ yields
+
+\[
+\mathrm{tr}\bigl(1 \otimes [V] \bigm| E_{H, H'}(X)\bigr) = \frac{1}{|H'|} \sum_{a_0 \in \mathcal{C}(G)} \frac{1}{|Z_G(a_0)|} \sum_{u \in G} \sum_{\substack{z \in Z_G(a_0) \\ u^{-1} a_0 u \in H,\; u^{-1} z u \in H'}} \sum_{x \in X^{a_0}} \tau_V(a_0, (x, z \cdot x)).
+\]
+
+For each fixed $a_0 \in \mathcal{C}(G)$ and $u \in G$, put $a := u^{-1} a_0 u$ and substitute $z' := u^{-1} z u$ and $x' := u^{-1} \cdot x$. Conjugation by $u^{-1}$ maps $Z_G(a_0)$ bijectively onto $Z_G(a)$, maps $X^{a_0}$ bijectively onto $X^a$, and satisfies $\tau_V(a, (x', z' \cdot x')) = \tau_V(u^{-1} a_0 u, u^{-1} \cdot (x, z \cdot x)) = \tau_V(a_0, (x, z \cdot x))$. Defining
+
+\[
+F(a) := \begin{cases} \displaystyle \sum_{\substack{z' \in H' \\ a z' = z' a}} \sum_{x' \in X^a} \tau_V(a, (x', z' \cdot x')) & \text{if } a \in H, \\ 0 & \text{if } a \notin H, \end{cases}
+\]
+
+the inner double sum equals $F(u^{-1} a_0 u)$. As $u$ ranges over $G$, the element $u^{-1} a_0 u$ hits each element $a$ in the conjugacy class of $a_0$ exactly $|Z_G(a_0)|$ times (if $u_0^{-1} a_0 u_0 = a$, then $u^{-1} a_0 u = a \iff u u_0^{-1} \in Z_G(a_0)$). Thus $|Z_G(a_0)|^{-1} \sum_{u \in G} F(u^{-1} a_0 u)$ is the sum of $F(a)$ over the conjugacy class of $a_0$; summing over all $a_0 \in \mathcal{C}(G)$ gives $|H'|^{-1} \sum_{a \in G} F(a)$, which is (20).
+
+\end{proof}
+
+\subsection{Twisted $H'$-conjugation on $K_H(X)$ and orbit-sum positivity}
+
+Let $H \le G$ be any subgroup. For a $G$-equivariant bundle $V$ on $X \times X$ and an $H$-equivariant bundle $F$ on $X$, define their \emph{convolution action bundle} $V \star_H F$ on $X$ by
+
+\begin{equation}\tag{21}
+(V \star_H F)_x := \bigoplus_{y \in X} V_{(x, y)} \otimes_{\mathbb{C}} F_y, \qquad \alpha_h^{V \star_H F}\bigl((v_y \otimes f_y)_y\bigr)_{y'} := \alpha_h^V(v_{h^{-1} \cdot y'}) \otimes \alpha_h^F(f_{h^{-1} \cdot y'}),
+\end{equation}
+
+for $h \in H$ and $h \cdot x = x'$. Exactly as for (15), $\mathbf{1}_X \star_H F \cong F$, $(V \star W) \star_H F \cong V \star_H (W \star_H F)$, and $\star_H$ respects split short exact sequences in both arguments, so $[V] \cdot [F] := [V \star_H F]$ makes $K_H(X)$ a left $K_G(X \times X)$-module and $M := \mathbb{C} \otimes_{\mathbb{Z}} K_H(X)$ a finite-dimensional left $\mathcal{A}_G(X)$-module with canonical $\mathbb{C}$-basis $\{e_b := 1 \otimes b : b \in \mathcal{B}_H^{\mathrm{irr}}(X)\}$. By Lemma~2.2(2), the matrix entry of $1 \otimes [V]$ at $(b_1, b_2)$ is the nonnegative integer $\mu_{b_1}(V \star_H b_2) \in \mathbb{Z}_{\ge 0}$.
+
+Assume now that $H \trianglelefteq H' \le G$. For every $g \in G$ normalizing $H$ (so $g^{-1} h g \in H$ for all $h \in H$) and every $H$-equivariant bundle $F$ on $X$, define the \emph{conjugation-pushed} $H$-equivariant bundle $c_g(F)$ on $X$ by
+
+\begin{equation}\tag{22}
+c_g(F)_x := F_{g^{-1} \cdot x}, \qquad \alpha_h^{c_g(F)}(x, x') := \alpha_{g^{-1} h g}^F(g^{-1} \cdot x, g^{-1} \cdot x') \qquad (h \in H,\; h \cdot x = x'),
+\end{equation}
+
+which is well defined since $(g^{-1} h g) \cdot (g^{-1} \cdot x) = g^{-1} \cdot x'$ and $h \mapsto g^{-1} h g$ is a group endomorphism of $H$. One checks directly that $c_1(F) = F$, $c_{g_1}(c_{g_2}(F)) \cong c_{g_1 g_2}(F)$ (via the identity map on $F_{g_2^{-1} g_1^{-1} \cdot x} = F_{(g_1 g_2)^{-1} \cdot x}$), and $c_g$ maps $H$-invariant subbundles of $F$ bijectively onto $H$-invariant subbundles of $c_g(F)$ (with inverse $c_{g^{-1}}$), so $c_g$ preserves irreducibility and induces a left group action of $H'$ on the finite canonical basis $\mathcal{B}_H^{\mathrm{irr}}(X)$, denoted $(k, b) \mapsto k \cdot b := [c_k(b)]$. Moreover, for $h_0 \in H$, the transport maps $\alpha_{h_0}^F(h_0^{-1} \cdot x, x) : c_{h_0}(F)_x \xrightarrow{\sim} F_x$ constitute an $H$-equivariant bundle isomorphism $c_{h_0}(F) \cong F$ (since $\alpha_h^F \circ \alpha_{h_0}^F = \alpha_{h h_0}^F = \alpha_{h_0 (h_0^{-1} h h_0)}^F = \alpha_{h_0}^F \circ \alpha_{h_0^{-1} h h_0}^F$), so $H$ acts trivially on $\mathcal{B}_H^{\mathrm{irr}}(X)$ and the action factors through the quotient group $H'/H$.
+
+\begin{lemma}[$G$-equivariant intertwining of $\star_H$ and $c_g$]
+For every $g \in G$ normalizing $H$, every $G$-equivariant bundle $V$ on $X \times X$, and every $H$-equivariant bundle $F$ on $X$, there is an isomorphism of $H$-equivariant vector bundles on $X$,
+\begin{equation}\tag{23}
+c_g(V \star_H F) \xrightarrow{\;\sim\;} V \star_H c_g(F).
+\end{equation}
+
+\end{lemma}
+
+\begin{proof}
+At each $x \in X$, we have $c_g(V \star_H F)_x = \bigoplus_{y \in X} V_{(g^{-1} \cdot x, y)} \otimes_{\mathbb{C}} F_y$ and $(V \star_H c_g(F))_x = \bigoplus_{w \in X} V_{(x, w)} \otimes_{\mathbb{C}} F_{g^{-1} \cdot w}$. Define $\theta_x : c_g(V \star_H F)_x \to (V \star_H c_g(F))_x$ by sending the summand $y = g^{-1} \cdot w$ to the summand $w$ via $\alpha_g^V((g^{-1} \cdot x, g^{-1} \cdot w), (x, w)) \otimes \mathrm{id}_{F_{g^{-1} \cdot w}}$. Its two-sided inverse sends the summand $w = g \cdot y$ to the summand $y$ via $\alpha_{g^{-1}}^V((x, g \cdot y), (g^{-1} \cdot x, y)) \otimes \mathrm{id}_{F_y}$, because $\alpha_{g^{-1}}^V \circ \alpha_g^V = \alpha_1^V = \mathrm{id}$ and $\alpha_g^V \circ \alpha_{g^{-1}}^V = \mathrm{id}$. To verify $H$-equivariance, let $h \in H$ with $h \cdot x = x'$ and set $h' := g^{-1} h g \in H$. On the summand $w \in X$, setting $y := h'^{-1} \cdot (g^{-1} \cdot w) = g^{-1} \cdot (h^{-1} \cdot w)$, both $(\theta_{x'} \circ \alpha_h^{c_g(V \star_H F)})_w$ and $(\alpha_h^{V \star_H c_g(F)} \circ \theta_x)_w$ act on the second tensor factor as $\alpha_{h'}^F(y, g^{-1} \cdot w)$, while on the first tensor factor they act as $\alpha_g^V \circ \alpha_{h'}^V = \alpha_{g h'}^V$ and $\alpha_h^V \circ \alpha_g^V = \alpha_{h g}^V$, respectively; these agree because $g h' = g (g^{-1} h g) = h g$.
+\end{proof}
+
+We can now complete the proof of Theorem~1.1.
+
+\begin{proof}[Proof of Theorem~1.1]
+Let $B := \mathcal{B}_H^{\mathrm{irr}}(X)$ and $M := \mathbb{C} \otimes_{\mathbb{Z}} K_H(X)$ with $\mathbb{C}$-basis $\{e_b = 1 \otimes b : b \in B\}$. Extend the permutation action of $H'$ on $B$ linearly to a representation $\rho_{H'} : H' \to \mathrm{GL}_{\mathbb{C}}(M)$, $\rho_{H'}(k)(e_b) = e_{k \cdot b}$, and let
+
+\begin{equation}\tag{24}
+P := M^{H'} = \bigl\{m \in M : \rho_{H'}(k)(m) = m \text{ for all } k \in H'\bigr\}.
+\end{equation}
+
+(Since $H$ acts trivially on $B$, $P = M^{H'/H}$.) For every $G$-equivariant vector bundle $V$ on $X \times X$, every $k \in H'$, and every $b \in B$, Lemma~3.3 gives $(1 \otimes [V]) \cdot e_{k \cdot b} = 1 \otimes [V \star_H c_k(b)] = 1 \otimes [c_k(V \star_H b)] = \rho_{H'}(k)((1 \otimes [V]) \cdot e_b)$, so the left action of $\mathcal{A}_G(X)$ on $M$ commutes with $\rho_{H'}(H')$ and therefore restricts to a left $\mathcal{A}_G(X)$-module structure on $P$.
+
+\emph{Step 1: Integral positivity of $P$.} Let $\Omega := H' \backslash B$ be the finite set of $H'$-orbits (equivalently, $(H'/H)$-orbits) on $B$, and for each $\omega \in \Omega$ define the orbit-sum vector $e_\omega := \sum_{b \in \omega} e_b \in M$. For every $k \in H'$, $\rho_{H'}(k)(e_\omega) = e_\omega$ since left multiplication by $k$ permutes $\omega$, so $e_\omega \in P$. Because distinct orbits are pairwise disjoint and nonempty, the family $(e_\omega)_{\omega \in \Omega}$ is $\mathbb{C}$-linearly independent; conversely, any $m = \sum_{b \in B} \lambda_b e_b \in P$ satisfies $\lambda_{k^{-1} \cdot b} = \lambda_b$ for all $k \in H'$, so $\lambda_b$ is constant on each orbit $\omega$ and $m = \sum_{\omega \in \Omega} \lambda_\omega e_\omega$. Thus $(e_\omega)_{\omega \in \Omega}$ is a $\mathbb{C}$-basis of $P$. For any $G$-equivariant vector bundle $V$ on $X \times X$ and any $\omega' \in \Omega$, the vector $(1 \otimes [V]) \cdot e_{\omega'}$ lies in $P$, so its expansion in $(e_\omega)_{\omega \in \Omega}$ reads
+
+\begin{equation}\tag{25}
+(1 \otimes [V]) \cdot e_{\omega'} = \sum_{\omega \in \Omega} N_V(\omega, \omega')\, e_\omega, \qquad N_V(\omega, \omega') := \sum_{b' \in \omega'} \mu_{b_0}(V \star_H b') \in \mathbb{Z}_{\ge 0},
+\end{equation}
+
+for any chosen representative $b_0 \in \omega$ (as $N_V(\omega, \omega')$ is the coefficient of $e_{b_0}$ in $(1 \otimes [V]) \cdot e_{\omega'}$). In particular, every matrix entry of $1 \otimes [V]$---hence of every canonical basis element in $\mathcal{B}_G(X)$---belongs to $\mathbb{Z}_{\ge 0}$.
+
+\emph{Step 2: Trace identity $\mathrm{tr}(1 \otimes [V] \mid P) = \mathrm{tr}(1 \otimes [V] \mid E_{H, H'}(X))$.} The Reynolds projector $\Pi := |H'|^{-1} \sum_{k \in H'} \rho_{H'}(k) \in \mathrm{End}_{\mathbb{C}}(M)$ maps $M$ into $P$, restricts to $\mathrm{id}_P$ on $P$, and commutes with $A_V := (1 \otimes [V])|_M$, so by cyclic invariance of the trace,
+
+\begin{equation}\tag{26}
+\mathrm{tr}\bigl(1 \otimes [V] \bigm| P\bigr) = \mathrm{tr}(A_V \circ \Pi \mid M) = \frac{1}{|H'|} \sum_{k \in H'} \mathrm{tr}\bigl(A_V \circ \rho_{H'}(k) \bigm| M\bigr).
+\end{equation}
+
+Fix $k \in H'$. Evaluating $\mathrm{tr}(A_V \circ \rho_{H'}(k) \mid M)$ in the basis $\{e_b : b \in B\}$ and applying Lemma~3.3 gives $\sum_{b \in B} \mu_b(V \star_H c_k(b))$. For any $H$-equivariant bundle $W$ on $X$ and $b \in B$, we express the multiplicity $\mu_b(W)$ in terms of equivariant fiber traces: choosing an orbit representative $b \cong \mathrm{Ind}_{H_{x_0}}^H(x_0, \rho)$ and summing (13) against $\tau_W(a, x)$ over all $a \in H$ and $x \in X^a$,
+
+\begin{equation}\tag{27}
+\mu_b(W) = \frac{1}{|H|} \sum_{a \in H} \sum_{x \in X^a} \tau_W(a, x)\,\tau_b(a^{-1}, x).
+\end{equation}
+
+(Indeed, by additivity it suffices to check (27) when $W = b' \in B$ is irreducible. In the double sum $\sum_{a \in H} \sum_{x \in X^a} \tau_{b'}(a, x)\,\tau_b(a^{-1}, x)$, if $b$ and $b'$ lie on distinct $H$-orbits then every term $\tau_{b'}(a, x)\,\tau_b(a^{-1}, x)$ vanishes, whereas if both are induced from the same $x_0$ with $\rho, \rho' \in \mathrm{Irr}(H_{x_0})$ then the $|H|/|H_{x_0}|$ points $x = u \cdot x_0$ of the orbit each contribute $\sum_{a \in u H_{x_0} u^{-1}} \chi_{\rho'}(u^{-1} a u)\,\chi_\rho((u^{-1} a u)^{-1})$, which equals $|H_{x_0}|\,\delta_{\rho, \rho'}$ by (11), totaling $|H|\,\delta_{b, b'}$.)
+
+Moreover, for $a \in H$ and $x \in X^a$, the fiber trace of $V \star_H c_k(b)$ satisfies
+\[
+\tau_{V \star_H c_k(b)}(a, x) = \sum_{y \in X^a} \tau_V(a, (x, y))\,\tau_{c_k(b)}(a, y),
+\]
+and by (22) we have $\tau_{c_k(b)}(a, y) = \tau_b(k^{-1} a k, k^{-1} \cdot y)$ with $(k^{-1} a k) \cdot (k^{-1} \cdot y) = k^{-1} \cdot y$. Applying (27) to $W = V \star_H c_k(b)$, summing over $b \in B$, and invoking bundle second orthogonality (14) (with $K = H$, $a_1 = k^{-1} a k \in H$, $y_1 = k^{-1} \cdot y$, $a_2 = a$, $y_2 = x$) yields
+
+\[
+\mathrm{tr}\bigl(A_V \circ \rho_{H'}(k) \bigm| M\bigr) = \frac{1}{|H|} \sum_{a \in H} \sum_{x \in X^a} \sum_{y \in X^a} \tau_V(a, (x, y))\,\bigl|\bigl\{h \in H : h \cdot (k^{-1} \cdot y) = x,\; h (k^{-1} a k) h^{-1} = a\bigr\}\bigr|.
+\]
+
+Rewrite the two conditions in braces: $h k^{-1} \cdot y = x \iff y = (k h^{-1}) \cdot x$, and $h k^{-1} a k h^{-1} = a \iff a (k h^{-1}) = (k h^{-1}) a$ (which automatically implies $(k h^{-1}) \cdot x \in X^a$ when $x \in X^a$). Exchanging the sums over $y \in X^a$ and $h \in H$ eliminates the $y$-sum:
+
+\[
+\mathrm{tr}\bigl(A_V \circ \rho_{H'}(k) \bigm| M\bigr) = \frac{1}{|H|} \sum_{a \in H} \sum_{h \in H} \mathbf{1}_{a (k h^{-1}) = (k h^{-1}) a} \sum_{x \in X^a} \tau_V\bigl(a, (x, (k h^{-1}) \cdot x)\bigr).
+\]
+
+Insert this into (26) and sum over $(k, h) \in H' \times H$. Since $H \le H'$, for every fixed $h \in H$ the map $k \mapsto z := k h^{-1}$ is a bijection $H' \to H'$, so the sum over $k \in H'$ is independent of $h \in H$; the $|H|$ identical copies cancel $|H|^{-1}$, producing
+
+\[
+\mathrm{tr}\bigl(1 \otimes [V] \bigm| P\bigr) = \frac{1}{|H'|} \sum_{a \in H} \sum_{\substack{z \in H' \\ az = za}} \sum_{x \in X^a} \tau_V(a, (x, z \cdot x)).
+\]
+
+By Proposition~3.2, this equals $\mathrm{tr}(1 \otimes [V] \mid E_{H, H'}(X))$ for every $G$-equivariant bundle $V$ on $X \times X$. By Lemma~2.4, $P \cong E_{H, H'}(X)$ as left $\mathcal{A}_G(X)$-modules, and transporting the orbit-sum basis $(e_\omega)_{\omega \in \Omega}$ along this isomorphism proves parts (1) and (2).
+
+\emph{Step 3: Closed dimension formula (5).} Apply (20) to the unit bundle $V = \mathbf{1}_X$: since $1 \otimes [\mathbf{1}_X]$ acts as the identity on $E_{H, H'}(X)$, the left-hand side is $\dim_{\mathbb{C}} E_{H, H'}(X)$, while on the right-hand side $\tau_{\mathbf{1}_X}(a, (x, z \cdot x))$ equals $1$ if $z \cdot x = x$ and $0$ otherwise. Multiplying both sides by $|H'|$ yields (5).
+
+\end{proof}
+
+\begin{remark}[Role of normality $H \trianglelefteq H'$ and integral strengthening]
+The normality hypothesis $H \trianglelefteq H'$ enters at precisely two points: (i) ensuring that $h \mapsto k^{-1} h k$ preserves $H$ for all $k \in H'$ so that $c_k$ in (22) gives a well-defined action of $H'$ (and of $H'/H$) on $K_H(X)$ permuting $\mathcal{B}_H^{\mathrm{irr}}(X)$, and (ii) ensuring in Lemma~3.1 that $g^{-1} a g \in H$ is invariant under right multiplication of $g$ by $k \in H'$, so that the image $I_a(H, H')$ has the uniform fiber count (19) matching the orbit-sum trace. When $H$ is normal in $H'$, the matrix entries $N_V(\omega, \omega')$ in (25) are not merely nonnegative real numbers (as asked in \cite{Lus25}), but explicit nonnegative integers counting irreducible summands across an $(H'/H)$-orbit; moreover, $N_V(\omega, \omega')$ simultaneously makes \emph{every} bundle class $1 \otimes [V]$ ($V$ reducible or irreducible) nonnegative-integral in the single basis $(e_\omega)$.
+\end{remark}
+
+\section{Special, constructible, abelian, and transport corollaries}
+
+\begin{proof}[Proof of Corollary~1.3]
+(1) For $H = 1$ and $H' = G$, normality is immediate since $g 1 g^{-1} = 1$, so Theorem~1.1(1) gives integral positivity of $E_{1, G}(X)$. Let $(a, \rho) \in \mathcal{M}(G)$. By Lemma~3.1, for every $z \in Z_G(a)$,
+
+\[
+\chi_{S_{a; 1, G}}(z) = \frac{1}{|G|}\,\bigl|\bigl\{u \in G : u^{-1} a u = 1,\; u^{-1} z u \in G\bigr\}\bigr| = \begin{cases} 1 & \text{if } a = 1, \\ 0 & \text{if } a \neq 1. \end{cases}
+\]
+
+If $a \neq 1$, then $m_{1, G}(a, \rho) = |Z_G(a)|^{-1} \sum_{z \in Z_G(a)} 0 \cdot \chi_\rho(z^{-1}) = 0$. If $a = 1$, then $Z_G(1) = G$ and $\chi_{S_{1; 1, G}} = \chi_{\mathbf{1}_G}$, so (11) yields $m_{1, G}(1, \rho) = 1$ if $\rho \cong \mathbf{1}_G$ and $0$ otherwise. Also (5) gives $|G|\,\dim_{\mathbb{C}} E_{1, G}(X) = \sum_{z \in G} |X^z| = |G|\,|G \backslash X|$, so $\dim_{\mathbb{C}} E_{1, G}(X) = |G \backslash X|$.
+
+(2) For any $H \le G$, $(H, H)$ satisfies $H \le H$ and $g h g^{-1} \in H$ for all $g, h \in H$, so Theorem~1.1 applies directly (with $H'/H = 1$ and $P = \mathbb{C} \otimes_{\mathbb{Z}} K_H(X)$).
+
+(3) Suppose $G$ is finite abelian and $M \le P \le G$. For all $g \in P$ and $h \in M$, $g h g^{-1} = h \in M$, so $(M, P)$ is a normal pair and $E_{M, P}(X)$ is integrally positive and positive by Theorem~1.1(1). For every $(a, \rho) \in \mathcal{M}(G)$, we have $Z_G(a) = G$; since $G$ is abelian, every $\rho(z)$ commutes with $\rho(G)$ and is therefore a scalar $c_z\,\mathrm{id}_{W_\rho}$ by Schur's lemma, which forces every subspace of $W_\rho$ to be $G$-invariant and hence $\dim_{\mathbb{C}} W_\rho = 1$ by irreducibility. By Lemma~3.1 and commutativity ($u^{-1} a u = a$, $u^{-1} z u = z$),
+
+\[
+\chi_{S_{a; M, P}}(z) = \begin{cases} |G|/|P| & \text{if } a \in M \text{ and } z \in P, \\ 0 & \text{otherwise.} \end{cases}
+\]
+
+Hence $m_{M, P}(a, \rho) = 0$ if $a \notin M$, whereas if $a \in M$ then $m_{M, P}(a, \rho) = |P|^{-1} \sum_{z \in P} \chi_\rho(z^{-1})$. If $\rho|_P = 1$, every summand equals $\dim W_\rho = 1$, giving $m_{M, P}(a, \rho) = 1$. If $\rho|_P \neq 1$, pick $z_0 \in P$ with $\rho(z_0) \neq \mathrm{id}$, so $\rho(z_0^{-1}) = c_0\,\mathrm{id}$ with $c_0 \neq 1$; shifting $z \mapsto z_0 z$ gives $c_0 \sum_{z \in P} \chi_\rho(z^{-1}) = \sum_{z \in P} \chi_\rho(z^{-1})$, hence $\sum_{z \in P} \chi_\rho(z^{-1}) = 0$ and $m_{M, P}(a, \rho) = 0$. Thus $E_{M, P}(X) = \bigoplus_{a \in M,\; \rho \in P^\perp} V_{a, \rho}$, in exact agreement with \cite[Section~6.3]{Lus25}. For the dimension formula (8), the condition $az = za$ in (5) is vacuous, so exchanging the sums gives $|P|\,\dim_{\mathbb{C}} E_{M, P}(X) = \sum_{x \in X} |\{a \in M : a \cdot x = x\}|\,|\{z \in P : z \cdot x = x\}| = \sum_{x \in X} |M \cap G_x|\,|P \cap G_x|$. Grouping by $G$-orbits of stabilizer $A$ (each of size $|G|/|A|$, and using $|P|\,|A| / |P \cap A| = |P \cdot A|$) yields $\dim_{\mathbb{C}} E_{M, P}(X) = \sum_A |\overline{X}_A|\,|M \cap A|\,|G| / |P \cdot A|$, matching \cite[Section~6.4]{Lus25}. Specializing to $G = (\mathbb{Z}/2\mathbb{Z})^d$ covers all elementary abelian $2$-groups of every rank $d \ge 0$.
+
+(4) If $\varphi : J \to \mathcal{A}_G(X)$ is a unital $\mathbb{C}$-algebra homomorphism with $\varphi(B_J) \subseteq \mathcal{B}_G(X)$, then on the pullback module $\varphi^* E_{H, H'}(X)$ (same $\mathbb{C}$-vector space, action $j \cdot m := \varphi(j) \cdot m$), the basis $(e_\omega)$ of Theorem~1.1 represents every $b \in B_J$ by the exact matrix of $\varphi(b) \in \mathcal{B}_G(X)$, whose entries lie in $\mathbb{Z}_{\ge 0}$ (hence in $\mathbb{R}_{\ge 0}$). Conversely, if $M$ is positive over $(J, B_J)$ with witness basis $(e_1, \dots, e_n)$, then for every $b \in B_J$ each diagonal entry $(b \cdot e_i)_i$ equals a nonnegative real number $r_i \ge 0$, so $\mathrm{tr}(b \mid M) = \sum_{i=1}^n r_i$ is real (zero imaginary part) and nonnegative.
+
+\end{proof}
+
+\section{Exceptional Weyl-group cell families and non-abelian quotients}
+
+\subsection{Complete verification of $\Theta_c$ across all seven exceptional families}
+
+For every two-sided cell $c$ of an irreducible Weyl group $W$ of exceptional type $G_2$, $F_4$, $E_6$, $E_7$, or $E_8$, the associated finite group $\mathcal{G}_c$ is a symmetric group $S_n$ with $n \in \{1, 2, 3, 4, 5\}$ (identifying $S_n$ with the permutation group of $\{0, 1, \dots, n - 1\}$). In \cite[Sections~3.2--3.8]{Lus19}, G.~Lusztig classified all possible sets $\Theta_c$ of subgroup pairs $(H, H')$ indexing the new representations in $\mathrm{Mod}_c(W)$ into precisely seven families: one for $S_1$ ($1$ pair), two for $S_2$ ($2$ and $3$ pairs, with the $3$-pair family occurring in types $F_4$, $E_6$, $E_7$, and $E_8$), two for $S_3$ ($4$ and $5$ pairs, occurring in type $G_2$ and in types $E_6$, $E_7$, and $E_8$, respectively), one for $S_4$ ($11$ pairs, unique central cell of $F_4$), and one for $S_5$ ($17$ pairs, unique cell with $\mathcal{G}_c = S_5$ in $E_8$). Note that in \cite[Sections~3.2--3.8]{Lus19}, conjugacy classes of subgroup pairs are listed up to $S_n$-conjugation; since $H \trianglelefteq H'$ and $E_{H, H'}(X)$ are invariant under simultaneous $G$-conjugation $(H, H') \mapsto (g H g^{-1}, g H' g^{-1})$, it suffices to choose one concrete subgroup representative for each class (taking matched representatives $H \le H'$ whenever $H$ and $H'$ are distinct).
+
+Define the concrete subgroups of $S_3$, $S_4$, and $S_5$ (matching Section~5 of the Lean formalization):
+
+\begin{itemize}
+\item \emph{In $S_3$:} $H_{21} := \{\sigma \in S_3 : \sigma(2) = 2\} \cong S_2$ (order $2$).
+\item \emph{In $S_4$:} let $\tau_4 := (0\; 3)(1\; 2) \in S_4$ and $B_{03} := \{0, 3\} \subset \{0, 1, 2, 3\}$. Set $H_{31} := \{\sigma : \sigma(3) = 3\} \cong S_3$ (order $6$), $H_{22} := \{\sigma : \sigma(B_{03}) = B_{03}\} = \langle (0\; 3), (1\; 2) \rangle \cong S_2 \times S_2$ (order $4$), $H_{211} := \{\sigma : \sigma(1) = 1,\; \sigma(2) = 2\} = \langle (0\; 3) \rangle \cong S_2$ (order $2$), and $\widetilde{H}_4 := Z_{S_4}(\tau_4) = \langle (0\; 3), (1\; 2), (0\; 1)(2\; 3) \rangle \cong D_8$ (order $8$, preserving the unordered partition $\{\{0, 3\}, \{1, 2\}\}$).
+\item \emph{In $S_5$:} let $\tau_5 := (0\; 3)(1\; 2) \in S_5$ (fixing $4$), $B_{012} := \{0, 1, 2\}$, and $B_{03}' := \{0, 3\}$. Set $H_{41} := \{\sigma : \sigma(4) = 4\} \cong S_4$ (order $24$), $H_{32} := \{\sigma : \sigma(B_{012}) = B_{012}\} \cong S_3 \times S_2$ (order $12$), $H_{311} := \{\sigma : \sigma(3) = 3,\; \sigma(4) = 4\} \cong S_3$ (order $6$), $H_{2111} := \{\sigma : \sigma(0) = 0,\; \sigma(1) = 1,\; \sigma(2) = 2\} = \langle (3\; 4) \rangle \cong S_2$ (order $2$), $H_{221} := \{\sigma : \sigma(4) = 4,\; \sigma(B_{03}') = B_{03}'\} = \langle (0\; 3), (1\; 2) \rangle \cong S_2 \times S_2$ (order $4$), $H_{2111}' := \{\sigma : \sigma(1) = 1,\; \sigma(2) = 2,\; \sigma(4) = 4\} = \langle (0\; 3) \rangle \cong S_2$ (order $2$, conjugate to $H_{2111}$ in $S_5$ via $(0\; 4)$), and $\widetilde{H}_5 := \{\sigma \in Z_{S_5}(\tau_5) : \sigma(4) = 4\} \cong D_8$ (order $8$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{All $43$ normal pairs $(H, H') \in \Theta_c$ across the seven exceptional Weyl-group cell families of G.~Lusztig~\cite[Sections~3.2--3.8]{Lus19}, with $C_2 = \mathbb{Z}/2\mathbb{Z}$. Of the $43$ pairs, $6$ are special $(1, G_c)$ ($G_c \neq 1$), $21$ are constructible $(K, K)$, and $16$ are strictly interpolating ($10$ with $H = 1 < H' < G_c$ and $6$ with $1 < H < H' < G_c$, including the non-abelian quotient $H_{32}/H_{2111} \cong S_3$ in $E_8$).}
+\label{tab:theta}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llrp{8.3cm}@{}}
+\toprule
+Family (\cite{Lus19}) & $G_c$ & $|\Theta_c|$ & Subgroup pairs $(H, H') \in \Theta_c$ with $(|H|, |H'|;\; H'/H)$ \\
+\midrule
+Sec.\ 3.2 (trivial) & $S_1$ & $1$ & $(S_1, S_1)$ ($1, 1;\; 1$) \\
+Sec.\ 3.3 ($S_2$) & $S_2$ & $2$ & $(1, S_2)$ ($1, 2;\; C_2$); $(S_2, S_2)$ ($2, 2;\; 1$) \\
+Sec.\ 3.4 ($|c| = 3$, $S_2$) & $S_2$ & $3$ & $(1, S_2)$ ($1, 2;\; C_2$); $(S_2, S_2)$ ($2, 2;\; 1$); $(1, 1)$ ($1, 1;\; 1$) \\
+Sec.\ 3.5 ($G_2$-type) & $S_3$ & $4$ & $(1, S_3)$ ($1, 6;\; S_3$); $(1, H_{21})$ ($1, 2;\; C_2$); $(H_{21}, H_{21})$ ($2, 2;\; 1$); $(S_3, S_3)$ ($6, 6;\; 1$) \\
+Sec.\ 3.6 ($E_7$-type) & $S_3$ & $5$ & $(1, S_3)$ ($1, 6;\; S_3$); $(1, H_{21})$ ($1, 2;\; C_2$); $(1, 1)$ ($1, 1;\; 1$); $(H_{21}, H_{21})$ ($2, 2;\; 1$); $(S_3, S_3)$ ($6, 6;\; 1$) \\
+Sec.\ 3.7 ($F_4$-type) & $S_4$ & $11$ & $(1, S_4)$ ($1, 24;\; S_4$); $(1, H_{31})$ ($1, 6;\; S_3$); $(1, H_{22})$ ($1, 4;\; C_2^2$); $(1, H_{211})$ ($1, 2;\; C_2$); $(H_{211}, H_{22})$ ($2, 4;\; C_2$); $(H_{22}, \widetilde{H}_4)$ ($4, 8;\; C_2$); and $(K, K)$ for $K \in \{H_{211}, H_{22}, \widetilde{H}_4, H_{31}, S_4\}$ \\
+Sec.\ 3.8 ($E_8$-type) & $S_5$ & $17$ & $(1, S_5)$ ($1, 120;\; S_5$); $(1, H_{41})$ ($1, 24;\; S_4$); $(1, H_{32})$ ($1, 12;\; S_3 \times C_2$); $(1, H_{311})$ ($1, 6;\; S_3$); $(1, H_{221})$ ($1, 4;\; C_2^2$); $(1, H_{2111})$ ($1, 2;\; C_2$); $(H_{2111}, H_{32})$ ($2, 12;\; S_3$); $(H_{2111}', H_{221})$ ($2, 4;\; C_2$); $(H_{221}, \widetilde{H}_5)$ ($4, 8;\; C_2$); $(H_{311}, H_{32})$ ($6, 12;\; C_2$); and $(K, K)$ for $K \in \{H_{2111}, H_{221}, H_{311}, \widetilde{H}_5, H_{32}, H_{41}, S_5\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~1.4 and Corollary~1.5]
+Every pair of the form $(1, H')$ or $(K, K)$ is trivially normal. It remains to check the six pairs with $1 < H < H'$ in Table~\ref{tab:theta}:
+
+\begin{itemize}
+\item \emph{$(H_{211}, H_{22})$ in $S_4$ and $(H_{2111}', H_{221})$ in $S_5$:} In $S_4$, $H_{22} \cong \mathrm{Sym}(\{0, 3\}) \times \mathrm{Sym}(\{1, 2\})$ acts independently on $\{0, 3\}$ and its complement $\{1, 2\}$, and $H_{211}$ is the kernel of the restriction homomorphism $H_{22} \to \mathrm{Sym}(\{1, 2\})$ (elements fixing $1$ and $2$), so $H_{211} \trianglelefteq H_{22}$ with quotient $C_2$. Identically in $S_5$, $H_{2111}'$ is the kernel of restriction $H_{221} \to \mathrm{Sym}(\{1, 2, 4\})$, so $H_{2111}' \trianglelefteq H_{221}$.
+\item \emph{$(H_{22}, \widetilde{H}_4)$ in $S_4$ and $(H_{221}, \widetilde{H}_5)$ in $S_5$:} Every $h \in H_{22}$ preserves both $2$-element orbits $\{0, 3\}$ and $\{1, 2\}$ of the involution $\tau_4 = (0\; 3)(1\; 2)$; for any $2$-element set $\{i, \tau_4(i)\}$, every bijection commutes with the transposition exchanging $i$ and $\tau_4(i)$, so $h \tau_4 = \tau_4 h$ and $H_{22} \le \widetilde{H}_4$. For $g \in \widetilde{H}_4$, $h \in H_{22}$, and $i \in \{0, 1, 2, 3\}$, write $k = g^{-1}(i)$; then $h(k) \in \{k, \tau_4(k)\}$, so $g(h(k)) \in \{g(k), g(\tau_4(k))\} = \{i, \tau_4(i)\}$, which lies in the same block of $\{\{0, 3\}, \{1, 2\}\}$ as $i$. Hence $g h g^{-1} \in H_{22}$ and $H_{22} \trianglelefteq \widetilde{H}_4$ (also clear since $[{\widetilde{H}_4} : H_{22}] = 2$). Restricting to permutations fixing $4$ yields $H_{221} \trianglelefteq \widetilde{H}_5$.
+\item \emph{$(H_{2111}, H_{32})$ and $(H_{311}, H_{32})$ in $S_5$:} The subgroup $H_{32}$ preserves both $B_{012} = \{0, 1, 2\}$ and its complement $\{3, 4\}$, so restriction gives two surjective group homomorphisms $\pi_1 : H_{32} \to \mathrm{Sym}(\{0, 1, 2\}) \cong S_3$ and $\pi_2 : H_{32} \to \mathrm{Sym}(\{3, 4\}) \cong S_2$ (with $\pi_1$ split by extending $\sigma \in S_3$ trivially on $\{3, 4\}$). Their kernels are precisely $\ker \pi_1 = H_{2111}$ and $\ker \pi_2 = H_{311}$. Therefore both $H_{2111}$ and $H_{311}$ are normal in $H_{32}$, and the first isomorphism theorem gives $H_{32}/H_{2111} \cong S_3$, which is non-abelian since $(0\; 1)(1\; 2) \neq (1\; 2)(0\; 1)$ at $0$.
+\end{itemize}
+
+Applying Theorem~1.1(1) to each of the $43$ pairs establishes integral positivity and positivity of $E_{H, H'}(X)$ for every finite $G_c$-set $X$. For Theorem~1.4(2), the extra pairs $(1, \widetilde{H}_4)$ and $(1, \widetilde{H}_5)$ of \cite[Section~3.11]{Lus19} have $H = 1$ (trivially normal, with non-abelian quotient $D_8$), and for every $n \ge 0$ the alternating group $A_n = \ker(\mathrm{sgn} : S_n \to \{\pm 1\})$ is normal in $S_n$, so Theorem~1.1(1) gives integral positivity of $E_{A_n, S_n}(X)$ for every finite $S_n$-set $X$. Finally, for any two-sided cell $c$ of an exceptional Weyl group $W$, \cite[Theorem~4]{BFO09} (and \cite{Lus87b}, as summarized in \cite[Section~7.3(a)]{Lus25}) supplies a unital $\mathbb{C}$-algebra isomorphism $\varphi_c : \mathbb{C} \otimes_{\mathbb{Z}} J_c \xrightarrow{\sim} \mathcal{A}_{\mathcal{G}_c}(X_c)$ mapping $\{t_w : w \in c\}$ bijectively onto $\mathcal{B}_{\mathcal{G}_c}(X_c)$ and identifying each new representation in $\mathrm{Mod}_c(W)$ with $\varphi_c^* E_{H, H'}(X_c)$ for $(H, H') \in \Theta_c$; Corollary~1.3(4) and Theorem~1.4(1) therefore imply Corollary~1.5.
+
+\end{proof}
+
+\section{Direct Kazhdan-Lusztig and asymptotic Hecke algebra proof for type $G_2$}
+
+In this section we prove Theorem~1.6 completely from scratch, with zero appeal to \cite{BFO09} or any external theorem on Kazhdan-Lusztig polynomials or asymptotic Hecke algebras.
+
+\subsection{Generic Iwahori-Hecke algebra, Kazhdan-Lusztig basis, and Verlinde fusion}
+
+Let $W = W(G_2)$ be the dihedral group of order $12$ generated by two simple reflections $s_1, s_2$ subject to $s_1^2 = s_2^2 = (s_1 s_2)^6 = 1$. Its $12$ elements consist of the identity $1$ ($\ell(1) = 0$), the longest element $w_0 = (s_1 s_2)^3 = (s_2 s_1)^3$ ($\ell(w_0) = 6$), and the $10$ \emph{middle-cell} elements $w_{i, p}$ for $i \in \{1, 2\}$ and $1 \le p \le 5$, where $w_{i, p} = s_i s_{3-i} s_i \dots$ is the unique alternating reduced word of length $\ell(w_{i, p}) = p$ beginning with $s_i$. Note that $w_{i, p}^{-1} = w_{i, p}$ for $p$ odd ($p \in \{1, 3, 5\}$) and $w_{i, p}^{-1} = w_{3-i, p}$ for $p$ even ($p \in \{2, 4\}$); letting $\varepsilon(i, p) \in \{1, 2\}$ denote the \emph{final} letter of $w_{i, p}$, we have $\varepsilon(i, p) = i$ if $p$ is odd and $\varepsilon(i, p) = 3 - i$ if $p$ is even. Concretely, $W \cong \mathbb{Z}/6\mathbb{Z} \rtimes \{\pm 1\}$ with multiplication $(a, \delta)(a', \delta') = (a + (-1)^\delta a', \delta \oplus \delta')$, $s_1 = (0, 1)$, $s_2 = (1, 1)$, and $w_0 = (3, 0)$.
+
+Let $\mathcal{A} = \mathbb{Z}[v, v^{-1}]$ be the commutative ring of Laurent polynomials over $\mathbb{Z}$ with bar involution $\overline{\sum_n c_n v^n} = \sum_n c_n v^{-n}$, and let $\mathcal{H} = \bigoplus_{w \in W} \mathcal{A}\,\widetilde{T}_w$ be the free $\mathcal{A}$-module of rank $12$. Define $\mathcal{A}$-linear left and right generator operators $L_i, R_i \in \mathrm{End}_{\mathcal{A}}(\mathcal{H})$ ($i \in \{1, 2\}$) by
+
+\begin{equation}\tag{28}
+L_i(\widetilde{T}_w) := \widetilde{T}_{s_i w} + \mathbf{1}_{\ell(s_i w) < \ell(w)}(v - v^{-1})\,\widetilde{T}_w, \qquad R_i(\widetilde{T}_w) := \widetilde{T}_{w s_i} + \mathbf{1}_{\ell(w s_i) < \ell(w)}(v - v^{-1})\,\widetilde{T}_w.
+\end{equation}
+
+A direct case check on $w \in W$ shows that $L_i R_j = R_j L_i$ for all $i, j \in \{1, 2\}$ and $L_i^2 = \mathrm{id} + (v - v^{-1}) L_i$. Defining $L_w$ as the alternating composite $L_{i_1} \dots L_{i_p}$ for the canonical reduced word $w = s_{i_1} \dots s_{i_p}$ (with $(L_1 L_2)^3$ for $w_0$), one has $L_w(\widetilde{T}_1) = \widetilde{T}_w$ and $L_w R_j = R_j L_w$. Because any $\mathcal{A}$-linear endomorphism of $\mathcal{H}$ commuting with $R_1$ and $R_2$ is uniquely determined by its value on $\widetilde{T}_1$ (by induction on $\ell(w)$), the multiplication $f \cdot g := (\sum_{w \in W} f_w L_w)(g)$ makes $\mathcal{H}$ an associative unital $\mathcal{A}$-algebra with unit $\widetilde{T}_1$, quadratic relations $(\widetilde{T}_{s_i} - v)(\widetilde{T}_{s_i} + v^{-1}) = 0$, and hexagonal braid relation $(\widetilde{T}_{s_1} \widetilde{T}_{s_2})^3 = (\widetilde{T}_{s_2} \widetilde{T}_{s_1})^3 = \widetilde{T}_{w_0}$. Since $\widetilde{T}_{s_i}^{-1} = \widetilde{T}_{s_i} - (v - v^{-1})\widetilde{T}_1$, there is a unique ring involution $\overline{(\cdot)} : \mathcal{H} \to \mathcal{H}$ extending the bar involution on $\mathcal{A}$ with $\overline{\widetilde{T}_{s_i}} = \widetilde{T}_{s_i}^{-1}$.
+
+For every dihedral Coxeter group, the Bruhat order is total by length except that the two elements of each intermediate length $1 \le p \le 5$ are comparable to all strictly shorter elements and incomparable to each other, and all Kazhdan-Lusztig polynomials equal $1$. Accordingly, define
+
+\begin{equation}\tag{29}
+c_w := \widetilde{T}_w + \sum_{\substack{y \in W \\ \ell(y) < \ell(w)}} v^{\ell(y) - \ell(w)}\,\widetilde{T}_y \qquad (w \in W).
+\end{equation}
+
+By unitriangularity with respect to $\ell$, $\{c_w : w \in W\}$ is an $\mathcal{A}$-basis of $\mathcal{H}$, monic at $\widetilde{T}_w$ with all other coefficients in $v^{-1}\mathbb{Z}[v^{-1}]$. Using $c_{s_i} = \widetilde{T}_{s_i} + v^{-1}\widetilde{T}_1$ and (28), left multiplication by $c_{s_i}$ satisfies the exact second-kind Chebyshev recurrence: $c_{s_i} c_1 = c_{s_i}$, $c_{s_i} c_{w_0} = (v + v^{-1}) c_{w_0}$, $c_{s_i} c_{w_{i, p}} = (v + v^{-1}) c_{w_{i, p}}$ ($1 \le p \le 5$), and
+
+\begin{equation}\tag{30}
+c_{s_i} c_{w_{3-i, 1}} = c_{w_{i, 2}}, \qquad c_{s_i} c_{w_{3-i, p}} = c_{w_{i, p+1}} + c_{w_{i, p-1}} \;\;(2 \le p \le 4), \qquad c_{s_i} c_{w_{3-i, 5}} = c_{w_0} + c_{w_{i, 4}}.
+\end{equation}
+
+Since $\overline{c_1} = c_1$, $\overline{c_{s_i}} = (\widetilde{T}_{s_i} - (v - v^{-1})) + v = c_{s_i}$, and $\overline{c_{s_i} f} = c_{s_i} \overline{f}$, induction on $p$ via (30) shows $\overline{c_w} = c_w$ for all $w \in W$, verifying that $\{c_w\}$ is the unique Kazhdan-Lusztig basis of $\mathcal{H}$.
+
+\begin{proposition}[Structure constants, $a$-function, and Verlinde fusion for $\mathcal{H}(W(G_2))$]
+Write $c_x c_y = \sum_{z \in W} h_{x, y, z} c_z$ ($h_{x, y, z} \in \mathcal{A}$), set $a(1) := 0$, $a(w_{i, p}) := 1$ ($1 \le p \le 5$), $a(w_0) := 6$, and for $0 \le k, q, r \le 4$ define the level-$4$ $\mathfrak{sl}_2$ Verlinde predicate
+\begin{equation}\tag{31}
+\mathcal{V}(k, q, r) \;\Longleftrightarrow\; k \le q + r,\;\; q \le k + r,\;\; r \le k + q,\;\; k + q + r \le 8,\;\; k + q + r \equiv 0 \pmod{2}.
+\end{equation}
+
+\begin{enumerate}
+\item For all $x, y, z \in W$, every nonzero monomial $v^n$ of $h_{x, y, z}$ satisfies $n \le a(z)$, and equality $n = a(z)$ is attained for every $z \in W$ (e.g. by $c_1^2 = c_1$, $c_{s_i} c_{w_{i, p}} = (v + v^{-1}) c_{w_{i, p}}$, and $c_{w_0}^2 = P_{G_2}(v) c_{w_0}$ where $P_{G_2}(v) = \sum_{w \in W} v^{6 - 2\ell(w)} = v^6 + 2 v^4 + 2 v^2 + 2 + 2 v^{-2} + 2 v^{-4} + v^{-6}$).
+\item For all $1 \le p = k + 1 \le 5$, $1 \le p' = q + 1 \le 5$, and $i, j \in \{1, 2\}$, there exists $p_w \in \mathcal{A}$ of $v$-degree at most $p \le 5 < 6 = a(w_0)$ such that: if $j = \varepsilon(i, p)$, then
+\begin{equation}\tag{32}
+c_{w_{i, k+1}} c_{w_{j, q+1}} = \sum_{\substack{0 \le r \le 4 \\ \mathcal{V}(k, q, r)}} (v + v^{-1})\, c_{w_{i, r+1}} + p_w\, c_{w_0};
+\end{equation}
+whereas if $j \neq \varepsilon(i, p)$, then $c_{w_{i, k+1}} c_{w_{j, q+1}} = \sum_{r=0}^4 m_r\, c_{w_{i, r+1}} + p_w\, c_{w_0}$ with $m_r \in \mathbb{Z} = \mathbb{Z} \cdot v^0$ (of $v$-degree at most $0 < 1 = a(w_{i, r+1})$).
+\item Consequently, the leading coefficient $\gamma_{x, y, z^{-1}} := [v^{a(z)}] h_{x, y, z} \in \{0, 1\}$ equals $1$ precisely when $(x, y, z) = (1, 1, 1)$, $(x, y, z) = (w_0, w_0, w_0)$, or $(x, y, z) = (w_{i, k+1}, w_{j, q+1}, w_{i, r+1})$ with $j = \varepsilon(i, k + 1)$ and $\mathcal{V}(k, q, r)$ (a total of $1 + 1 + 2 \cdot 35 = 72$ nonzero triples out of $12^3 = 1728$). The set $\mathcal{D} := \{d \in W : d^2 = 1 \text{ and } \gamma_{d, d, d} = 1\}$ of Duflo (distinguished) involutions (agreeing with $\{d \in W : [v^{-a(d)}] c_d(1) \neq 0\}$) is $\mathcal{D} = \{1, s_1, s_2, w_0\}$, and $1_J = \sum_{d \in \mathcal{D}} t_d = t_1 + t_{s_1} + t_{s_2} + t_{w_0}$ is the multiplicative identity of $J(W(G_2))$.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+We prove (2) by induction on $k \in \{0, 1, 2, 3, 4\}$ using (30) and $c_{s_i} c_{w_0} = (v + v^{-1}) c_{w_0}$. For $k = 0$, $w_{i, 1} = s_i$ and $\varepsilon(i, 1) = i$: if $j = i$, $c_{s_i} c_{w_{i, q+1}} = (v + v^{-1}) c_{w_{i, q+1}}$ and $\mathcal{V}(0, q, r) \iff r = q$ (with $p_w = 0$, $\deg \le 1$); if $j = 3 - i$, (30) expresses $c_{s_i} c_{w_{3-i, q+1}}$ as a sum of one or two $c_{w_{i, r+1}}$ with constant coefficients in $\{0, 1\}$ plus $\delta_{q, 4} c_{w_0}$ (of $v$-degree $0 \le 1$). For the step from $k$ to $k + 1$ ($1 \le k + 1 \le 4$), use $c_{w_{i, 2}} = c_{s_i} c_{w_{3-i, 1}}$ (for $k + 1 = 1$) and $c_{w_{i, k+2}} = c_{s_i} c_{w_{3-i, k+1}} - c_{w_{i, k}}$ (for $k + 1 \in \{2, 3, 4\}$), noting that $\varepsilon(3 - i, k + 1) = \varepsilon(i, k + 2) = \varepsilon(i, k)$. By (30), for any coefficients $\alpha_0, \dots, \alpha_4 \in \mathcal{A}$,
+
+\[
+c_{s_i} \sum_{r=0}^4 \alpha_r\, c_{w_{3-i, r+1}} = \sum_{r=0}^4 (\alpha_{r-1} + \alpha_{r+1})\, c_{w_{i, r+1}} + \alpha_4\, c_{w_0} \qquad (\alpha_{-1} := \alpha_5 := 0).
+\]
+
+When $j = \varepsilon(i, k + 2)$, the discrete Chebyshev identity $\mathbf{1}_{\mathcal{V}(k, q, r-1)} + \mathbf{1}_{\mathcal{V}(k, q, r+1)} - \mathbf{1}_{\mathcal{V}(k-1, q, r)} = \mathbf{1}_{\mathcal{V}(k+1, q, r)}$ holds for all $0 \le q, r \le 4$ (with $\mathcal{V}(-1, q, r) := \mathrm{false}$): indeed, for the unique common boundary case $r \in \{1, 2, 3\}$, the sum $\mathbf{1}_{\mathcal{V}(k, q, r-1)} + \mathbf{1}_{\mathcal{V}(k, q, r+1)}$ equals $2$ precisely when $|k - q| + 1 \le r \le 7 - (k + q)$ and $r \equiv k + q + 1 \pmod 2$, which is equivalent to $\mathcal{V}(k - 1, q, r)$ (so $2 - 1 = 1 = \mathbf{1}_{\mathcal{V}(k+1, q, r)}$), and equals $1$ without $\mathcal{V}(k - 1, q, r)$ precisely on the boundary $r = |k + 1 - q|$ or $r = 8 - (k + 1 + q)$ of $\mathcal{V}(k + 1, q, r)$, while at $r = 0$ (respectively $r = 4$) the boundary truncation drops $\alpha_{-1}$ (respectively $\alpha_5$), matching $k + 1 \le q + 0$ (respectively $k + 1 + q + 4 \le 8$). Meanwhile the new $c_{w_0}$-coefficient is $(v + v^{-1}) p_w^{(k)} + \alpha_4 - p_w^{(k-1)}$, which has $v$-degree at most $\max((k + 1) + 1, 1, k) = k + 2$ since $\deg p_w^{(k)} \le k + 1$ and $\deg \alpha_4 \le 1$. When $j \neq \varepsilon(i, k + 2)$, the middle-cell coefficients $m_{r-1}^{(k)} + m_{r+1}^{(k)} - m_r^{(k-1)}$ remain integers in $\mathbb{Z} \cdot v^0$, and the $c_{w_0}$-coefficient has $v$-degree at most $\max((k + 1) + 1, 0, k) = k + 2$. This completes the induction for (2).
+
+For the remaining products involving $1$ and $w_0$: $c_1$ is the unit; $c_{s_i} c_{w_0} = c_{w_0} c_{s_i} = (v + v^{-1}) c_{w_0}$ (the right-hand version follows symmetrically from $R_i(c_{w_0}) = v c_{w_0}$); by induction on $p$, $c_{w_{i, p}} c_{w_0} = c_{w_0} c_{w_{i, p}} = U_p(v)\, c_{w_0}$ where $U_p(v) = v^p + v^{p-2} + \dots + v^{-p}$ has $v$-degree $p \le 5 < 6 = a(w_0)$; and since $\widetilde{T}_{s_i} c_{w_0} = v c_{w_0}$, one has $\widetilde{T}_w c_{w_0} = v^{\ell(w)} c_{w_0}$ and therefore $c_{w_0}^2 = \sum_{w \in W} v^{\ell(w) - 6} v^{\ell(w)} c_{w_0} = P_{G_2}(v) c_{w_0}$, whose top term is $1 \cdot v^6$ (attained solely at $w = w_0$). Parts (1) and (3) follow immediately, and for every $w \in W$ the unique $d \in \{1, s_1, s_2, w_0\}$ with $\gamma_{w, d, w} = 1$ (and $[v^{a(w)}] h_{w, w^{-1}, d} = 1$) satisfies $d = 1$ ($w = 1$), $d = s_{\varepsilon(i, p)}$ ($w = w_{i, p}$), and $d = w_0$ ($w = w_0$).
+
+\end{proof}
+
+\subsection{Basis-preserving isomorphism $J(W(G_2)) \cong \mathbb{C} \times \mathcal{A}_{S_3}(X_{G_2}) \times \mathbb{C}$ and Lusztig's $\psi$}
+
+Define $J = J(W(G_2)) := \bigoplus_{w \in W} \mathbb{C}\, t_w$ with bilinear multiplication $t_x t_y := \sum_{z \in W} \gamma_{x, y, z} t_z$ (where $\gamma_{x, y, z} := [v^{a(z)}] h_{x, y, z}$ as in Proposition~6.1(3), matching G.~Lusztig's $t_x t_y = \sum_z \gamma'_{x, y, z^{-1}} t_z$ with $\gamma'_{x, y, z^{-1}} = [v^{a(z)}] h_{x, y, z}$) and unit $1_J := t_1 + t_{s_1} + t_{s_2} + t_{w_0}$. Let $G = S_3$ act on the $4$-element set $X_{G_2} := \{\infty, 0, 1, 2\}$ by fixing $\infty$ and permuting $\{0, 1, 2\}$ naturally (so $X_{G_2} \cong S_3/S_3 \sqcup S_3/H_{21}$).
+
+We classify the orbits of $S_3$ on $X_{G_2} \times X_{G_2}$ and exhibit all $10$ irreducible $S_3$-equivariant vector bundles explicitly:
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit bijection $t_{w_{i, p}} \mapsto 1 \otimes [V_{i, p}]$ between the $10$ middle-cell basis elements of $J(W(G_2))$ and the canonical basis $\mathcal{B}_{S_3}(X_{G_2})$, with $|\mathrm{Irr}(S_3)| + 3|\mathrm{Irr}(S_2)| + |\mathrm{Irr}(1)| = 3 + 6 + 1 = 10$ and $1 + 3 + 3 + 3 + 6 = 16 = |X_{G_2} \times X_{G_2}|$.}
+\label{tab:g2bundles}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llrlp{4.8cm}@{}}
+\toprule
+Orbit $\omega \subset X_{G_2} \times X_{G_2}$ & $p_\omega$ & $|\omega|$ & $\mathrm{Stab}_{S_3}(p_\omega)$ & Irreducible bundles $V_{i, p}$ on $\omega$ \\
+\midrule
+$\{(\infty, \infty)\}$ & $(\infty, \infty)$ & $1$ & $S_3$ & $V_{1, 1}$ ($\mathbf{1}_{S_3}$), $V_{1, 3}$ ($\mathrm{std}_{S_3}$, $\dim 2$), $V_{1, 5}$ ($\mathrm{sgn}_{S_3}$) \\
+$\{(\infty, m) : m \in \{0, 1, 2\}\}$ & $(\infty, 2)$ & $3$ & $H_{21} \cong S_2$ & $V_{1, 2}$ ($\mathbf{1}_{H_{21}}$), $V_{1, 4}$ ($\mathrm{sgn}_{H_{21}}$) \\
+$\{(m, \infty) : m \in \{0, 1, 2\}\}$ & $(2, \infty)$ & $3$ & $H_{21} \cong S_2$ & $V_{2, 2}$ ($\mathbf{1}_{H_{21}}$), $V_{2, 4}$ ($\mathrm{sgn}_{H_{21}}$) \\
+$\{(m, m) : m \in \{0, 1, 2\}\}$ & $(2, 2)$ & $3$ & $H_{21} \cong S_2$ & $V_{2, 1}$ ($\mathbf{1}_{H_{21}}$), $V_{2, 5}$ ($\mathrm{sgn}_{H_{21}}$) \\
+$\{(m, m') : m \neq m' \in \{0, 1, 2\}\}$ & $(0, 1)$ & $6$ & $1$ & $V_{2, 3}$ ($\mathbf{1}_1$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~1.6(1)--(2)]
+Part (1) is Proposition~6.1. For part (2), take conjugacy-class representatives $\mathcal{C}(S_3) = \{1, g_2 = (0\; 1), g_3 = (0\; 1\; 2)\}$. The fixed-point sets are $X_{G_2}^1 = \{\infty, 0, 1, 2\}$ ($4$ points), $X_{G_2}^{g_2} = \{\infty, 2\}$ ($2$ points), and $X_{G_2}^{g_3} = \{\infty\}$ ($1$ point). By (12)--(13), for each $(i, p)$ the three fiber-trace slice matrices $M^{(1)}(i, p) := (\tau_{V_{i, p}}(1, (x, y)))_{x, y \in X_{G_2}}$ ($4 \times 4$), $M^{(2)}(i, p) := (\tau_{V_{i, p}}(g_2, (x, y)))_{x, y \in \{\infty, 2\}}$ ($2 \times 2$), and $M^{(3)}(i, p) := \tau_{V_{i, p}}(g_3, (\infty, \infty)) \in \mathbb{C}$ ($1 \times 1$) are:
+
+\begin{itemize}
+\item $M^{(1)}(i, p)$ is the fiber-dimension matrix of $V_{i, p}$ from Table~\ref{tab:g2bundles}: $M^{(1)}(1, 1) = M^{(1)}(1, 5) = E_{\infty, \infty}$, $M^{(1)}(1, 3) = 2 E_{\infty, \infty}$, $M^{(1)}(1, 2) = M^{(1)}(1, 4) = \sum_{m=0}^2 E_{\infty, m}$, $M^{(1)}(2, 2) = M^{(1)}(2, 4) = \sum_{m=0}^2 E_{m, \infty}$, $M^{(1)}(2, 1) = M^{(1)}(2, 5) = \sum_{m=0}^2 E_{m, m}$, and $M^{(1)}(2, 3) = \sum_{m \neq m'} E_{m, m'}$;
+\item $M^{(2)}(1, 1) = E_{\infty, \infty}$, $M^{(2)}(1, 5) = -E_{\infty, \infty}$, $M^{(2)}(1, 3) = 0$ (since $\chi_{\mathrm{std}}(g_2) = 0$), $M^{(2)}(1, 2) = E_{\infty, 2}$, $M^{(2)}(1, 4) = -E_{\infty, 2}$, $M^{(2)}(2, 2) = E_{2, \infty}$, $M^{(2)}(2, 4) = -E_{2, \infty}$, $M^{(2)}(2, 1) = E_{2, 2}$, $M^{(2)}(2, 5) = -E_{2, 2}$, and $M^{(2)}(2, 3) = 0$;
+\item $M^{(3)}(1, 1) = M^{(3)}(1, 5) = 1$, $M^{(3)}(1, 3) = -1$ (since $\chi_{\mathrm{std}}(g_3) = -1$), and $M^{(3)}(i, p) = 0$ for all other $(i, p)$.
+\end{itemize}
+
+Direct multiplication verifies that for all $100$ pairs $((i, k + 1), (j, q + 1))$ and each $s \in \{1, 2, 3\}$,
+
+\begin{equation}\tag{33}
+M^{(s)}(i, k + 1)\, M^{(s)}(j, q + 1) = \sum_{r=0}^4 \gamma_{w_{i, k+1}, w_{j, q+1}, w_{i, r+1}}\, M^{(s)}(i, r + 1),
+\end{equation}
+
+and $M^{(s)}(1, 1) + M^{(s)}(2, 1) = I$ (the identity matrix of size $4, 2, 1$ respectively), while the $10$ triples $(M^{(1)}(i, p), M^{(2)}(i, p), M^{(3)}(i, p))$ are $\mathbb{C}$-linearly independent (writing $q$, $r$, and $h_3$ for $\sum \alpha_{i, p} M^{(s)}(i, p)$ at $s = 1, 2, 3$, any linear relation $q = 0$, $r = 0$, $h_3 = 0$ yields $6 \alpha_{1, 1} = q_{\infty, \infty} + 3 r_{\infty, \infty} + 2 h_3 = 0$, $3 \alpha_{1, 3} = q_{\infty, \infty} - h_3 = 0$, $6 \alpha_{1, 5} = q_{\infty, \infty} - 3 r_{\infty, \infty} + 2 h_3 = 0$, $2 \alpha_{1, 2} = q_{\infty, 2} + r_{\infty, 2} = 0$, $2 \alpha_{1, 4} = q_{\infty, 2} - r_{\infty, 2} = 0$, and analogously for $i = 2$). Three conclusions follow immediately from (33) and linear independence:
+
+\begin{enumerate}
+\item $J(W(G_2))$ is an associative unital $\mathbb{C}$-algebra (since matrix multiplication is associative and the $c_0 = \{1\}$ and $c_6 = \{w_0\}$ blocks are orthogonal copies of $\mathbb{C}$);
+\item the $\mathbb{C}$-linear map $\Xi_{\mathrm{mid}} : J(W(G_2)) \to \mathcal{A}_{S_3}(X_{G_2})$ sending $t_1, t_{w_0} \mapsto 0$ and $t_{w_{i, p}} \mapsto 1 \otimes [V_{i, p}]$ is a unital $\mathbb{C}$-algebra homomorphism (because $\Phi_{S_3, X_{G_2}}(\Xi_{\mathrm{mid}}(t_x t_y)) = \Phi_{S_3, X_{G_2}}(\Xi_{\mathrm{mid}}(t_x)\,\Xi_{\mathrm{mid}}(t_y))$ by (17) and (33), and $\Phi_{S_3, X_{G_2}}$ is injective by Theorem~1.2);
+\item $\Xi(f) := (f(1), \Xi_{\mathrm{mid}}(f), f(w_0))$ in (9) is a bijective unital $\mathbb{C}$-algebra isomorphism carrying $\{t_{w_{i, p}}\}$ bijectively onto $\{0\} \times \mathcal{B}_{S_3}(X_{G_2}) \times \{0\}$: the $10$ classes $1 \otimes [V_{i, p}]$ lie in $\mathcal{B}_{S_3}(X_{G_2})$ and are linearly independent (hence equal all of $\mathcal{B}_{S_3}(X_{G_2})$, which has size $\dim_{\mathbb{C}} \mathcal{A}_{S_3}(X_{G_2}) = 10$).
+\end{enumerate}
+
+Next, recall Lusztig's homomorphism $\phi : \mathcal{H} \to J \otimes_{\mathbb{Z}} \mathcal{A}$, $\phi(h) = \sum_{d \in \mathcal{D},\; z \in W,\; a(z) = a(d)} h_{h, d, z}\, t_z$ \cite[Section~2.4]{Lus87a}. Specializing to $v = 1$ on $\widetilde{T}_{s_i} = c_{s_i} - v^{-1} c_1$ using $\mathcal{D} = \{1, s_1, s_2, w_0\}$ and (30) gives: for $d = 1$ ($a = 0$), $-t_1$; for $d = s_i$ ($a = 1$), $((1 + 1) - 1) t_{s_i} = t_{s_i}$; for $d = s_{3-i}$ ($a = 1$), $t_{w_{i, 2}} - t_{s_{3-i}}$; and for $d = w_0$ ($a = 6$), $((1 + 1) - 1) t_{w_0} = t_{w_0}$. Thus
+
+\begin{equation}\tag{34}
+\psi(s_1) := -t_1 + t_{s_1} - t_{s_2} + t_{s_1 s_2} + t_{w_0}, \qquad \psi(s_2) := -t_1 + t_{s_2} - t_{s_1} + t_{s_2 s_1} + t_{w_0}.
+\end{equation}
+
+In $J(W(G_2))$, using $t_{s_i}^2 = t_{s_i}$, $t_{s_i} t_{s_{3-i}} = 0$, $t_{s_i} t_{w_{i, 2}} = t_{w_{i, 2}}$, $t_{w_{i, 2}} t_{s_{3-i}} = t_{w_{i, 2}}$, and $t_{w_{i, 2}}^2 = 0$, we immediately compute $\psi(s_i)^2 = t_1 + (t_{s_i} + t_{s_{3-i}} + t_{w_{i, 2}} - t_{w_{i, 2}}) + t_{w_0} = 1_J$. Moreover, on the middle cell, writing $u_1 = \psi_{\mathrm{mid}}(s_1)$ and $u_2 = \psi_{\mathrm{mid}}(s_2)$, we have $u_1 u_2 = -t_{s_1} - t_{s_2} - t_{s_1 s_2} + t_{s_2 s_1} + t_{s_1 s_2 s_1}$ (since $t_{s_1 s_2} t_{s_2 s_1} = t_{s_1} + t_{s_1 s_2 s_1}$), and applying $M^{(1)}, M^{(2)}, M^{(3)}$ gives $(u_1 u_2)^3 = (u_2 u_1)^3$ and $(u_1 u_2)^6 = t_{s_1} + t_{s_2}$ (while $(-1)^6 = 1$ on $c_0$ and $1^6 = 1$ on $c_6$). Hence (34) extends uniquely to a unital $\mathbb{C}$-algebra homomorphism $\psi : \mathbb{C}[W(G_2)] \to J(W(G_2))$. (We prove bijectivity of $\psi$ together with part (4) below.)
+
+\end{proof}
+
+\subsection{Integral positivity of all new representations and failure for non-special irreducibles}
+
+\begin{proof}[Proof of Theorem~1.6(3)--(4)]
+(3) The $1$-dimensional modules $E_{c_0} = \mathbb{C}$ (via $f \mapsto f(1)$) and $E_{c_6} = \mathbb{C}$ (via $f \mapsto f(w_0)$) map every $t_w$ to $0$ or $1 \in \mathbb{Z}_{\ge 0}$, so both are integrally positive; via $\psi$ in (34), both generators $s_1, s_2$ act by $-1$ on $E_{c_0}$ (giving $\mathrm{sgn}$) and by $+1$ on $E_{c_6}$ (giving $\mathbf{1}$). For every normal pair $H \trianglelefteq H' \le S_3$, the homomorphism $\Xi_{\mathrm{mid}} : J(W(G_2)) \to \mathcal{A}_{S_3}(X_{G_2})$ maps every $t_{w_{i, p}}$ into $\mathcal{B}_{S_3}(X_{G_2})$ and sends $t_1, t_{w_0}$ to $0 = 1 \otimes [0]$; since Theorem~1.1(1) makes \emph{every} bundle class (including $0$) act on the orbit-sum basis of $E_{H, H'}(X_{G_2})$ with entries in $\mathbb{Z}_{\ge 0}$, the pullback $\Xi_{\mathrm{mid}}^* E_{H, H'}(X_{G_2})$ is integrally positive (and hence positive) over $(J(W(G_2)), \{t_w : w \in W(G_2)\})$. In particular, all four middle-cell pairs $(1, S_3)$, $(1, H_{21})$, $(H_{21}, H_{21})$, $(S_3, S_3) \in \Theta_{c_{\mathrm{mid}}}$ yield integrally positive representations, whose exact dimensions from (5) (and decompositions into the four simple $\mathcal{A}_{S_3}(X_{G_2})$-modules $V_{1, \mathbf{1}} \cong V_1$ of dimension $2$, $V_{1, \mathrm{std}} \cong \varepsilon_1$ of dimension $1$, $V_{g_2, \mathbf{1}} \cong V_2$ of dimension $2$, and $V_{g_3, \mathbf{1}} \cong \varepsilon_2$ of dimension $1$, accounting for $2^2 + 1^2 + 2^2 + 1^2 = 10 = \dim_{\mathbb{C}} \mathcal{A}_{S_3}(X_{G_2})$) are recorded in Table~\ref{tab:s3pairs} across all eight normal pairs of $S_3$.
+
+\begin{table}[htbp]
+\centering
+\caption{All eight normal subgroup pairs $H \trianglelefteq H' \le S_3$ on $X_{G_2} = \{\infty, 0, 1, 2\}$; every resulting representation $\Xi_{\mathrm{mid}}^* E_{H, H'}(X_{G_2})$ is integrally positive over $J(W(G_2))$.}
+\label{tab:s3pairs}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lllrl@{}}
+\toprule
+Normal pair $(H, H')$ in $S_3$ & In $\Theta_{c_{\mathrm{mid}}}$ & $(|H|, |H'|, H'/H)$ & $\dim_{\mathbb{C}} E_{H, H'}(X_{G_2})$ & $W(G_2)$-decomposition via $\psi$ \\
+\midrule
+$(1, S_3)$ (special) & Yes & $(1, 6, S_3)$ & $2$ & $V_1$ \\
+$(1, H_{21})$ (interpolating) & Yes & $(1, 2, C_2)$ & $3$ & $V_1 \oplus \varepsilon_1$ \\
+$(H_{21}, H_{21})$ (constructible) & Yes & $(2, 2, 1)$ & $5$ & $V_1 \oplus V_2 \oplus \varepsilon_1$ \\
+$(S_3, S_3)$ (constructible) & Yes & $(6, 6, 1)$ & $5$ & $V_1 \oplus V_2 \oplus \varepsilon_2$ \\
+$(A_3, S_3)$ (alternating, Thm.\ 1.4(2)) & No & $(3, 6, C_2)$ & $3$ & $V_1 \oplus \varepsilon_2$ \\
+$(1, A_3)$ & No & $(1, 3, C_3)$ & $2$ & $V_1$ \\
+$(1, 1)$ (constructible in $E_7$) & No & $(1, 1, 1)$ & $4$ & $V_1 \oplus \varepsilon_1^{\oplus 2}$ \\
+$(A_3, A_3)$ & No & $(3, 3, 1)$ & $4$ & $V_1 \oplus \varepsilon_2^{\oplus 2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To exhibit our orbit-sum basis concretely on the strictly interpolating new representation $E_{1, H_{21}}(X_{G_2}) \cong V_1 \oplus \varepsilon_1$ of dimension $3$: since $H = 1$, the canonical basis of $K_1(X_{G_2})$ consists of the four point skyscrapers $\delta_\infty, \delta_0, \delta_1, \delta_2$, and the $H_{21} = \langle (0\; 1) \rangle$-orbit sums are $e_1 = \delta_\infty$, $e_2 = \delta_2$, and $e_3 = \delta_0 + \delta_1$. By (25) and Table~\ref{tab:g2bundles}, the $10$ middle-cell canonical basis elements $t_{w_{i, p}}$ act in $(e_1, e_2, e_3)$ by the explicit $3 \times 3$ matrices over $\mathbb{Z}_{\ge 0}$:
+
+\[
+t_{s_1} = t_{w_{1, 5}} = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}, \quad
+t_{s_1 s_2} = t_{w_{1, 4}} = \begin{pmatrix} 0 & 1 & 2 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}, \quad
+t_{s_1 s_2 s_1} = \begin{pmatrix} 2 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix},
+\]
+
+\begin{equation}\tag{35}
+t_{s_2} = t_{w_{2, 5}} = \begin{pmatrix} 0 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \quad
+t_{s_2 s_1} = t_{w_{2, 4}} = \begin{pmatrix} 0 & 0 & 0 \\ 1 & 0 & 0 \\ 1 & 0 & 0 \end{pmatrix}, \quad
+t_{s_2 s_1 s_2} = \begin{pmatrix} 0 & 0 & 0 \\ 0 & 0 & 2 \\ 0 & 1 & 1 \end{pmatrix},
+\end{equation}
+
+while $t_1 = t_{w_0} = 0$. Observe in particular how $t_{s_2 s_1 s_2}$ has eigenvalues $0, 2, -1$ (the eigenvalue $+2$ from the special summand $V_1$ and the negative eigenvalue $-1$ from the non-special summand $\varepsilon_1$), realized inside a genuine nonnegative-integer matrix of trace $1$, and how $\psi(s_1) = t_{s_1} - t_{s_2} + t_{s_1 s_2}$ and $\psi(s_2) = t_{s_2} - t_{s_1} + t_{s_2 s_1}$ yield the $W(G_2)$-character $(3, -1, 1, 0, 0, -3) = \chi_{V_1} + \chi_{\varepsilon_1}$ on the six conjugacy classes $(1, s_1, s_2, s_1 s_2, (s_1 s_2)^2, w_0)$.
+
+(4) Define the three remaining irreducible representations of $J(W(G_2))$ explicitly via unital $\mathbb{C}$-algebra homomorphisms vanishing on $t_1$ and $t_{w_0}$:
+
+\begin{itemize}
+\item $\eta_{\varepsilon_1} : J(W(G_2)) \to \mathbb{C}$, sending $t_{s_2} \mapsto 1$, $t_{s_2 s_1 s_2} \mapsto -1$, $t_{w_{2, 5}} \mapsto 1$, and all other $t_w \mapsto 0$ (corresponding to the $1$-dimensional std-intertwiner $\mathrm{span}(\delta_0 - \delta_1) \subset \mathbb{C}[X_{G_2}^1]$);
+\item $\eta_{\varepsilon_2} : J(W(G_2)) \to \mathbb{C}$, given by the $s_1 \leftrightarrow s_2$ dual $t_{s_1} \mapsto 1$, $t_{s_1 s_2 s_1} \mapsto -1$, $t_{w_{1, 5}} \mapsto 1$, and all other $t_w \mapsto 0$ (corresponding to the $1$-dimensional $g_3$-slice $M^{(3)}$);
+\item $\eta_{V_2} : J(W(G_2)) \to \mathrm{End}_{\mathbb{C}}(\mathbb{C}^2)$, given by the $2 \times 2$ $g_2$-slice $t_{w_{i, p}} \mapsto M^{(2)}(i, p)$ (multiplicative and unital by (33)).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $W(G_2)$-character table (under $\psi$) and middle-cell canonical-basis traces for all six irreducible representations of $W(G_2)$ ($1^2 + 1^2 + 2^2 + 1^2 + 2^2 + 1^2 = 12 = |W(G_2)|$); on $c_0$ and $c_6$, $\mathrm{tr}(t_1 \mid \mathrm{sgn}) = \mathrm{tr}(t_{w_0} \mid \mathbf{1}) = 1$ and all other $t_w$ have trace $0$.}
+\label{tab:g2char}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrcclll@{}}
+\toprule
+Irrep $E$ & $\dim$ & Spec. & $\chi_E(1, s_1, s_2, s_1 s_2, (s_1 s_2)^2, w_0)$ & $\mathrm{tr}(t_{w_{1, 1..5}} \mid E)$ & $\mathrm{tr}(t_{w_{2, 1..5}} \mid E)$ & Positive \\
+\midrule
+$\mathrm{sgn}$ ($c_0$) & $1$ & Yes & $(1, -1, -1, 1, 1, 1)$ & $(0, 0, 0, 0, 0)$ & $(0, 0, 0, 0, 0)$ & Yes ($\mathbb{Z}_{\ge 0}$) \\
+$\mathbf{1}$ ($c_6$) & $1$ & Yes & $(1, 1, 1, 1, 1, 1)$ & $(0, 0, 0, 0, 0)$ & $(0, 0, 0, 0, 0)$ & Yes ($\mathbb{Z}_{\ge 0}$) \\
+$V_1$ ($c_{\mathrm{mid}}$) & $2$ & Yes & $(2, 0, 0, 1, -1, -2)$ & $(1, 0, 2, 0, 1)$ & $(1, 0, 2, 0, 1)$ & Yes ($\mathbb{Z}_{\ge 0}$) \\
+$\varepsilon_1$ ($c_{\mathrm{mid}}$) & $1$ & No & $(1, -1, 1, -1, 1, -1)$ & $(0, 0, 0, 0, 0)$ & $(1, 0, -1, 0, 1)$ & No ($\mathrm{tr}(t_{w_{2, 3}}) = -1$) \\
+$V_2$ ($c_{\mathrm{mid}}$) & $2$ & No & $(2, 0, 0, -1, -1, 2)$ & $(1, 0, 0, 0, -1)$ & $(1, 0, 0, 0, -1)$ & No ($\mathrm{tr}(t_{w_{1, 5}}) = -1$) \\
+$\varepsilon_2$ ($c_{\mathrm{mid}}$) & $1$ & No & $(1, 1, -1, -1, 1, -1)$ & $(1, 0, -1, 0, 1)$ & $(0, 0, 0, 0, 0)$ & No ($\mathrm{tr}(t_{w_{1, 3}}) = -1$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+From (34), evaluating $\eta_{\varepsilon_1}$, $\eta_{V_2}$, and $\eta_{\varepsilon_2}$ on $\psi(s_1)$ and $\psi(s_2)$ yields the distinct irreducible $W(G_2)$-characters in Table~\ref{tab:g2char} (for $V_2$, $\eta_{V_2}(\psi(s_1)) = \bigl(\begin{smallmatrix} 1 & 1 \\ 0 & -1 \end{smallmatrix}\bigr)$ and $\eta_{V_2}(\psi(s_2)) = \bigl(\begin{smallmatrix} -1 & 0 \\ 1 & 1 \end{smallmatrix}\bigr)$, whose product $\bigl(\begin{smallmatrix} 0 & 1 \\ -1 & -1 \end{smallmatrix}\bigr)$ has trace $-1$ and order $3$, giving $w_0 \mapsto I_2$ of trace $+2$, whereas $V_1$ has $\chi_{V_1}(s_1 s_2) = +1$ and $\chi_{V_1}(w_0) = -2$). Since $\mathrm{tr}(t_{s_2 s_1 s_2} \mid \varepsilon_1) = -1 < 0$, $\mathrm{tr}(t_{w_{1, 5}} \mid V_2) = \mathrm{tr}(t_{w_{2, 5}} \mid V_2) = -1 < 0$, and $\mathrm{tr}(t_{s_1 s_2 s_1} \mid \varepsilon_2) = -1 < 0$, Corollary~1.3(4) proves that none of $\varepsilon_1$, $V_2$, and $\varepsilon_2$ is positive over $(J(W(G_2)), \{t_w : w \in W(G_2)\})$.
+
+Finally, to confirm that $\psi : \mathbb{C}[W(G_2)] \to J(W(G_2))$ is bijective, observe that the combined algebra homomorphism $\Theta := (\mathrm{ev}_1, \mathrm{ev}_{w_0}, \eta_{\varepsilon_1}, \eta_{\varepsilon_2}, \eta_{V_1}, \eta_{V_2}) : J(W(G_2)) \to \mathbb{C}^4 \times M_2(\mathbb{C})^2$ (where $\eta_{V_1}$ is the $2 \times 2$ representation of $V_1$ on $\mathrm{span}(\delta_\infty, \delta_0 + \delta_1 + \delta_2)$) has target of dimension $4 + 4 + 4 = 12 = \dim_{\mathbb{C}} \mathbb{C}[W(G_2)] = \dim_{\mathbb{C}} J(W(G_2))$, and the composite $\Theta \circ \psi$ is surjective by pairwise distinctness (and irreducibility) of the six $W(G_2)$-characters in Table~\ref{tab:g2char} (equivalently, explicit linear inversion on the $12$ group basis elements verifies $\ker \psi = 0$). Thus $\psi$ is injective between $12$-dimensional $\mathbb{C}$-vector spaces, hence bijective.
+
+\end{proof}
+
+\section{Formal verification in Lean}
+
+Every unconditional result of this paper---Theorems~1.1, 1.2, 1.4, and~1.6, together with Corollary~1.3 and all intermediate representation-theoretic, bundle-theoretic, and Hecke-algebraic lemmas of Sections~2--6---has been formally verified end to end in the Lean proof assistant inside namespace \leandecl{Arxiv251021499}, split across the two modules \leandecl{Arxiv251021499/\allowbreak{}EquivariantKTheory.lean} ($8{,}722$~lines, abbreviated \leandecl{EKT}, covering Sections~2--5) and \leandecl{Arxiv251021499.lean} ($4{,}015$~lines, abbreviated \leandecl{Main}, covering Section~6), with no \leandecl{sorry} or custom axioms (every exported theorem depends only on the standard foundational axioms \leandecl{propext}, \leandecl{Classical.choice}, and \leandecl{Quot.sound}). As stated in the Introduction, Corollary~1.5 combines the formally verified Theorems~1.1 and~1.4 and Corollary~1.3(4) with the published based-algebra equivalence of~\cite[Theorem~4]{BFO09} for types $F_4$, $E_6$, $E_7$, and $E_8$, whereas the type-$G_2$ resolution (Theorem~1.6) is formalized directly from the raw Iwahori-Hecke algebra without any external input.
+
+Only three Mathlib modules are imported: \leandecl{Mathlib.\allowbreak{}Analysis.\allowbreak{}Complex.\allowbreak{}Polynomial.\allowbreak{}Basic} (for algebraic closedness of $\mathbb{C}$), \leandecl{Mathlib.\allowbreak{}LinearAlgebra.\allowbreak{}Trace} (for traces of linear maps), and \leandecl{Mathlib.\allowbreak{}LinearAlgebra.\allowbreak{}Eigenspace.\allowbreak{}Triangularizable} (for existence of eigenvalues in Schur's lemma). The development proceeds in six self-contained layers mirroring Sections~2--6: (i)~Maschke semisimplicity, Schur's lemma, and character orthogonality for finite groups over $\mathbb{C}$, together with $G$-equivariant complex vector bundles, set-theoretic convolution, orbit induction, and the complexified convolution algebra $\mathcal{A}_G(X) = \mathbb{C} \otimes_{\mathbb{Z}} K_G(X \times X)$ with its irreducible-bundle basis $\mathcal{B}_G(X)$; (ii)~the explicit equivariant Artin-Wedderburn isomorphism $\Phi_{G, X}$ in~(6) and the character-trace formula~(7); (iii)~the coset-projection image representation $I_{H, H', a}$, the module $E_{H, H'}(X)$, the normality-induced $H'$-conjugation action on $K_H(X)$, the $(H'/H)$-orbit-sum basis of $P_{H, H'}(X) = (\mathbb{C} \otimes_{\mathbb{Z}} K_H(X))^{H'}$, the trace-equality proof that $E_{H, H'}(X) \cong P_{H, H'}(X)$ as $\mathcal{A}_G(X)$-modules, and the closed dimension formula~(5); (iv)~the special, constructible, finite-abelian, elementary abelian $2$-group, and based-pullback corollaries together with the nonnegative real trace criterion; (v)~all seven exceptional cell families and all $43$ pairs of $\Theta_c$, the non-abelian quotient $H_{32}/H_{2111} \cong S_3$, and the alternating pairs $(A_n, S_n)$; and (vi)~the Coxeter group $W(G_2)$, its Iwahori-Hecke algebra $\mathcal{H}(W(G_2))$, the Kazhdan-Lusztig basis $\{c_w\}$, the $a$-function, the structure constants $\gamma_{x, y, z^{-1}}$, the distinguished involutions $\mathcal{D}$, the asymptotic algebra $J(W(G_2))$, its direct based isomorphism with $\mathbb{C} \times \mathcal{A}_{S_3}(X_{G_2}) \times \mathbb{C}$, the bijective algebra homomorphism $\psi : \mathbb{C}[W(G_2)] \to J(W(G_2))$ of G.~Lusztig, integral positivity of all new $J(W(G_2))$-modules, and non-positivity of all three non-special irreducibles $\varepsilon_1$, $V_2$, and $\varepsilon_2$.
+
+Table~\ref{tab:defs} lists the principal public definitions, structures, and inductive types, and Table~\ref{tab:thms} lists all $31$ exported theorems in namespace \leandecl{Arxiv251021499}.
+
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.95cm}l>{\raggedright\arraybackslash}p{7.15cm}@{}}
+\caption{Principal public definitions, structures, and inductive types in namespace \leandecl{Arxiv251021499} (\leandecl{EKT} = \leandecl{Arxiv251021499/EquivariantKTheory.lean}; \leandecl{Main} = \leandecl{Arxiv251021499.lean}).}\label{tab:defs} \\
+\toprule
+Declaration & Source & Mathematical object \\
+\midrule
+\endfirsthead
+\toprule
+Declaration & Source & Mathematical object \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\leandecl{ComplexRep} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L58}{\leandecl{EKT:L58}} & Finite-dimensional complex representation $(\rho, V)$ of a group $G$ \\
+\leandecl{IrredRep} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L169}{\leandecl{EKT:L169}} & Isomorphism classes $\mathrm{Irr}(G)$ of irreducible complex $G$-representations \\
+\leandecl{EquivBundle} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L1533}{\leandecl{EKT:L1533}} & Finite-dimensional $G$-equivariant complex vector bundle on a finite $G$-set $X$ \\
+\leandecl{EquivBundle.\allowbreak{}fiberTrace} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L1564}{\leandecl{EKT:L1564}} & Equivariant fiber trace $\tau_V(g, x) = \mathrm{tr}(\alpha_g^V \mid V_x)$ (12) \\
+\leandecl{EquivBundle.\allowbreak{}conv} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L1697}{\leandecl{EKT:L1697}} & Set-theoretic convolution $V_1 * V_2$ of $G$-bundles on $X \times X$ (Definition~2.1) \\
+\leandecl{IsNormalPair} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L1896}{\leandecl{EKT:L1896}} & Normal subgroup-pair predicate $H \le H' \le G$ with $h' h (h')^{-1} \in H$ \\
+\leandecl{EquivBundle.\allowbreak{}conjPush} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L1902}{\leandecl{EKT:L1902}} & Twisted conjugation transport $c_{h'}(F)$ of an $H$-bundle along $h' \in H'$ \\
+\leandecl{KGGroup} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L1990}{\leandecl{EKT:L1990}} & Equivariant Grothendieck group $K_G(X)$ modulo direct sums \\
+\leandecl{indBundle} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L2204}{\leandecl{EKT:L2204}} & Orbit-induction bundle $\mathrm{Ind}_{G_{x_0}}^G(x_0, W)$ from a stabilizer representation \\
+\leandecl{KGRing} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L4088}{\leandecl{EKT:L4088}} & Integral convolution ring $K_G(X \times X)$ \\
+\leandecl{KGAlgebra} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L4150}{\leandecl{EKT:L4150}} & Complexified convolution algebra $\mathcal{A}_G(X) = \mathbb{C} \otimes_{\mathbb{Z}} K_G(X \times X)$ \\
+\leandecl{canonicalBasisSet} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L4161}{\leandecl{EKT:L4161}} & Canonical irreducible-bundle basis $\mathcal{B}_G(X) \subseteq \mathcal{A}_G(X)$ (3) \\
+\leandecl{IsPositiveModule} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L4168}{\leandecl{EKT:L4168}} & Real-nonnegative matrix positivity over a based $\mathbb{C}$-algebra (Definition~2.3) \\
+\leandecl{IsIntegrallyPositive\allowbreak{}Module} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L4176}{\leandecl{EKT:L4176}} & Nonnegative-integer ($\mathbb{Z}_{\ge 0}$) matrix positivity (Definition~2.3) \\
+\leandecl{LusztigPair} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L4946}{\leandecl{EKT:L4946}} & Parameter set $\mathcal{M}(G)$ of pairs $([a], \rho)$ with $\rho \in \mathrm{Irr}(Z_G(a))$ \\
+\leandecl{artinWedderburnHom} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L4977}{\leandecl{EKT:L4977}} & Artin-Wedderburn map $\Phi_{G, X}$ into $\prod_{([a], \rho)} \mathrm{End}_{\mathbb{C}}(V_{a, \rho})$ (6) \\
+\leandecl{lusztigCosetImageRep} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L5969}{\leandecl{EKT:L5969}} & Coset-projection image $Z_G(a)$-representation $I_{H, H', a}$ on $C_{H, H'}(a)$ (1) \\
+\leandecl{lusztigMultiplicity} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L5977}{\leandecl{EKT:L5977}} & Isotypic multiplicity $m_{H, H'}(a, \rho) = \langle \rho, I_{H, H', a} \rangle_{Z_G(a)}$ (2) \\
+\leandecl{LusztigNewModule} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L6054}{\leandecl{EKT:L6054}} & G.~Lusztig's new $\mathcal{A}_G(X)$-module $E_{H, H'}(X)$ (4) \\
+\leandecl{PullbackModule} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8290}{\leandecl{EKT:L8290}} & Restriction $\varphi^* M$ of an algebra module along $\varphi : J \to A$ \\
+\leandecl{ExceptionalFamily} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8413}{\leandecl{EKT:L8413}} & All seven exceptional Weyl-group cell families ($S_1$ through $S_5$) \\
+\leandecl{ExceptionalFamily.\allowbreak{}thetaList} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8435}{\leandecl{EKT:L8435}} & Complete list of G.~Lusztig's $43$ exceptional pairs $\Theta_c$ (Table~\ref{tab:theta}) \\
+\leandecl{WeylG2} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L33}{\leandecl{Main:L33}} & Dihedral Weyl group $W(G_2)$ of order $12$ with generators $s_1, s_2$ \\
+\leandecl{HeckeG2} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L235}{\leandecl{Main:L235}} & Equal-parameter Iwahori-Hecke algebra $\mathcal{H}(W(G_2))$ over $\mathbb{Z}[v, v^{-1}]$ \\
+\leandecl{klBasisG2} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L647}{\leandecl{Main:L647}} & Kazhdan-Lusztig canonical basis $\{c_w : w \in W(G_2)\}$ (29) \\
+\leandecl{aFnG2} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L957}{\leandecl{Main:L957}} & G.~Lusztig's $a$-function $a : W(G_2) \to \mathbb{N}$ taking values $0, 1, 6$ \\
+\leandecl{gammaG2} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L972}{\leandecl{Main:L972}} & Asymptotic structure constants $\gamma_{x, y, z^{-1}} \in \mathbb{N}$ for $W(G_2)$ \\
+\leandecl{AsymptoticHeckeG2} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L1489}{\leandecl{Main:L1489}} & Complexified asymptotic Hecke algebra $J(W(G_2))$ with basis $\{t_w\}$ \\
+\leandecl{g2IrredBundle} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L2131}{\leandecl{Main:L2131}} & Explicit $10$ irreducible $S_3$-bundles on $X_{G_2}^2$ (Table~\ref{tab:g2bundles}) \\
+\leandecl{cellMidAlgHomG2} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L2887}{\leandecl{Main:L2887}} & Middle-cell projection $\Xi_{\mathrm{mid}} : J(W(G_2)) \to \mathcal{A}_{S_3}(X_{G_2})$ \\
+\leandecl{lusztigPsiG2} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L3472}{\leandecl{Main:L3472}} & G.~Lusztig's homomorphism $\psi : \mathbb{C}[W(G_2)] \to J(W(G_2))$ (34) \\
+\leandecl{NewRepG2\_\allowbreak{}mid} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L3565}{\leandecl{Main:L3565}} & Middle-cell new modules $\Xi_{\mathrm{mid}}^* E_{H, H'}(X_{G_2})$ for $H \trianglelefteq H' \le S_3$ \\
+\leandecl{NonSpecialV2G2} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L3845}{\leandecl{Main:L3845}} & Non-special $2$-dimensional $J(W(G_2))$-module $V_2$ (with $\varepsilon_1, \varepsilon_2$) \\
+\end{longtable}
+}
+
+{\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.65cm}ll>{\raggedright\arraybackslash}p{5.25cm}@{}}
+\caption{Exported theorems in namespace \leandecl{Arxiv251021499} across \leandecl{EKT} and \leandecl{Main}.}\label{tab:thms} \\
+\toprule
+Theorem & Source & Ref. & Formalized statement \\
+\midrule
+\endfirsthead
+\toprule
+Theorem & Source & Ref. & Formalized statement \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\leandecl{irredRep\_\allowbreak{}first\_\allowbreak{}orthogonality} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L608}{\leandecl{EKT:L608}} & Sec.\ 2 & Schur orthogonality for $\mathrm{Irr}(G)$ \\
+\leandecl{irredBundleClass\_\allowbreak{}finite} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L2683}{\leandecl{EKT:L2683}} & Lem.\ 2.2 & Finiteness and semisimple decomposition of $G$-bundles \\
+\leandecl{kgRing\_\allowbreak{}laws} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L4096}{\leandecl{EKT:L4096}} & Sec.\ 2 & Associative unital convolution ring laws on $K_G(X \times X)$ \\
+\leandecl{IsIntegrallyPositive\allowbreak{}Module.\allowbreak{}isPositiveModule} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L4183}{\leandecl{EKT:L4183}} & Def.\ 2.3 & Integral positivity over $\mathbb{Z}_{\ge 0}$ implies positivity over $\mathbb{R}_{\ge 0}$ \\
+\leandecl{artinWedderburnHom\_\allowbreak{}bijective} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L4991}{\leandecl{EKT:L4991}} & Thm.\ 1.2 & Bijectivity of the Artin-Wedderburn map $\Phi_{G, X}$ \\
+\leandecl{simpleKGModule\_\allowbreak{}isIrreducible} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L5415}{\leandecl{EKT:L5415}} & Thm.\ 1.2 & Irreducibility of each active simple module $V_{a, \rho}$ \\
+\leandecl{trace\_\allowbreak{}simpleKGModule\_\allowbreak{}classOf} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L5492}{\leandecl{EKT:L5492}} & Thm.\ 1.2 & Character-trace formula (7) for $1 \otimes [V]$ on $V_{a, \rho}$ \\
+\leandecl{finrank\_\allowbreak{}lusztigNewModule} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L6101}{\leandecl{EKT:L6101}} & Sec.\ 3 & Isotypic multiplicity dimension expansion of $E_{H, H'}(X)$ \\
+\leandecl{lusztigNewModule\_\allowbreak{}integrallyPositive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L7314}{\leandecl{EKT:L7314}} & Thm.\ 1.1(1) & Universal $\mathbb{Z}_{\ge 0}$ integral positivity of $E_{H, H'}(X)$ ($H \trianglelefteq H'$) \\
+\leandecl{lusztigNewModule\_\allowbreak{}positive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L7883}{\leandecl{EKT:L7883}} & Thm.\ 1.1(1) & Universal $\mathbb{R}_{\ge 0}$ positivity of $E_{H, H'}(X)$ ($H \trianglelefteq H'$) \\
+\leandecl{card\_\allowbreak{}mul\_\allowbreak{}finrank\_\allowbreak{}lusztigNewModule} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L7892}{\leandecl{EKT:L7892}} & Thm.\ 1.1(3) & Closed commuting-triple dimension formula (5) \\
+\leandecl{special\_\allowbreak{}pair\_\allowbreak{}integrallyPositive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L7992}{\leandecl{EKT:L7992}} & Cor.\ 1.3(1) & Special representation $E_{1, G}(X)$ and integral positivity \\
+\leandecl{constructible\_\allowbreak{}pair\_\allowbreak{}integrallyPositive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8085}{\leandecl{EKT:L8085}} & Cor.\ 1.3(2) & Integral positivity of constructible $E_{H, H}(X)$ ($H \le G$) \\
+\leandecl{abelian\_\allowbreak{}lusztigMultiplicity\_\allowbreak{}and\_\allowbreak{}positivity} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8102}{\leandecl{EKT:L8102}} & Cor.\ 1.3(3) & Abelian multiplicity law, formula (8), and positivity \\
+\leandecl{elemAbelianTwo\_\allowbreak{}lusztigNewModule\_\allowbreak{}integrallyPositive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8277}{\leandecl{EKT:L8277}} & Cor.\ 1.3(3) & Integral positivity for all $H \le H' \le (\mathbb{Z}/2\mathbb{Z})^d$ \\
+\leandecl{basedTransport\_\allowbreak{}lusztigNewModule\_\allowbreak{}integrallyPositive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8326}{\leandecl{EKT:L8326}} & Cor.\ 1.3(4) & Based-algebra pullback $\mathbb{Z}_{\ge 0}$ positivity \\
+\leandecl{basedTransport\_\allowbreak{}lusztigNewModule\_\allowbreak{}positive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8338}{\leandecl{EKT:L8338}} & Cor.\ 1.3(4) & Based-algebra pullback $\mathbb{R}_{\ge 0}$ positivity \\
+\leandecl{trace\_\allowbreak{}nonneg\_\allowbreak{}of\_\allowbreak{}isPositiveModule} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8349}{\leandecl{EKT:L8349}} & Cor.\ 1.3(4) & Nonnegative real trace criterion $\mathrm{tr}(b \mid M) \in \mathbb{R}_{\ge 0}$ \\
+\leandecl{exceptionalTheta\_\allowbreak{}total\_\allowbreak{}count} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8453}{\leandecl{EKT:L8453}} & Thm.\ 1.4(1) & Family counts $[1,2,3,4,5,11,17]$ and total $\sum_c |\Theta_c| = 43$ \\
+\leandecl{exceptionalTheta\_\allowbreak{}all\_\allowbreak{}integrallyPositive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8620}{\leandecl{EKT:L8620}} & Thm.\ 1.4(1) & Integral positivity and positivity across all $43$ pairs of $\Theta_c$ \\
+\leandecl{e8\_\allowbreak{}h32\_\allowbreak{}quot\_\allowbreak{}h2111\_\allowbreak{}equiv\_\allowbreak{}sym3} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8641}{\leandecl{EKT:L8641}} & Thm.\ 1.4(2) & Non-abelian quotient $H_{32}/H_{2111} \cong S_3$ in the $E_8$ cell \\
+\leandecl{alternating\_\allowbreak{}pair\_\allowbreak{}integrallyPositive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499/EquivariantKTheory.lean#L8707}{\leandecl{EKT:L8707}} & Thm.\ 1.4(2) & Integral positivity of $E_{A_n, S_n}(X)$ for all $n \ge 0$ \\
+\leandecl{weylG2\_\allowbreak{}coxeter\_\allowbreak{}relations} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L133}{\leandecl{Main:L133}} & Sec.\ 6.1 & Order $12$, involutions $s_i^2 = 1$, and hexagonal braid relation \\
+\leandecl{heckeG2\_\allowbreak{}quadratic\_\allowbreak{}and\_\allowbreak{}braid} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L613}{\leandecl{Main:L613}} & Sec.\ 6.1 & Quadratic and braid relations of $\mathcal{H}(W(G_2))$ over $\mathbb{Z}[v, v^{-1}]$ \\
+\leandecl{klBasisG2\_\allowbreak{}bar\_\allowbreak{}and\_\allowbreak{}degree} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L830}{\leandecl{Main:L830}} & Sec.\ 6.1 & Bar-invariance $\overline{c_w} = c_w$, unitriangularity, and degree bound \\
+\leandecl{heckeG2\_\allowbreak{}kl\_\allowbreak{}aFn\_\allowbreak{}and\_\allowbreak{}gamma} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L1031}{\leandecl{Main:L1031}} & Thm.\ 1.6(1) & Kazhdan-Lusztig products, $a$-function, $\gamma$, and $\mathcal{D}$ \\
+\leandecl{tBasisG2\_\allowbreak{}mul\_\allowbreak{}and\_\allowbreak{}one} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L1974}{\leandecl{Main:L1974}} & Sec.\ 6.2 & Associative unital laws on $J(W(G_2))$ with unit $\sum_{d \in \mathcal{D}} t_d$ \\
+\leandecl{asymptoticHeckeG2\_\allowbreak{}equiv\_\allowbreak{}KGAlgebra} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L3006}{\leandecl{Main:L3006}} & Thm.\ 1.6(2) & Based isomorphism $J(W(G_2)) \cong \mathbb{C} \times \mathcal{A}_{S_3}(X_{G_2}) \times \mathbb{C}$ \\
+\leandecl{lusztigPsiG2\_\allowbreak{}spec} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L3483}{\leandecl{Main:L3483}} & Thm.\ 1.6(3) & Homomorphism $\psi : \mathbb{C}[W(G_2)] \to J(W(G_2))$ given by (34) \\
+\leandecl{weylG2\_\allowbreak{}all\_\allowbreak{}newReps\_\allowbreak{}integrallyPositive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L3578}{\leandecl{Main:L3578}} & Thm.\ 1.6(3) & Integral positivity of all new $J(W(G_2))$-modules ($2, 3, 5, 5$) \\
+\leandecl{weylG2\_\allowbreak{}nonSpecial\_\allowbreak{}irred\_\allowbreak{}not\_\allowbreak{}positive} & \href{https://github.com/shubhamphal/arxiv-2510-21499/blob/main/Arxiv251021499.lean#L3854}{\leandecl{Main:L3854}} & Thm.\ 1.6(4) & Bijectivity of $\psi$ and non-positivity of $\varepsilon_1, V_2, \varepsilon_2$ \\
+\end{longtable}
+}
+
+\begin{thebibliography}{99}
+
+\bibitem{BFO09}
+R.~Bezrukavnikov, M.~Finkelberg, and V.~Ostrik, \emph{On tensor categories attached to cells in affine Weyl groups, III}, Israel J.\ Math.\ \textbf{170} (2009), 207--234. \url{https://doi.org/10.1007/s11856-009-0026-9}
+
+\bibitem{KL79}
+D.~Kazhdan and G.~Lusztig, \emph{Representations of Coxeter groups and Hecke algebras}, Invent.\ Math.\ \textbf{53} (1979), no.~2, 165--184. \url{https://doi.org/10.1007/BF01390031}
+
+\bibitem{KM16}
+T.~Kildetoft and V.~Mazorchuk, \emph{Special modules over positively based algebras}, Doc.\ Math.\ \textbf{21} (2016), 1171--1192. \url{https://doi.org/10.4171/dm/555}
+
+\bibitem{Lus84}
+G.~Lusztig, \emph{Characters of Reductive Groups over a Finite Field}, Ann.\ of Math.\ Stud.\ \textbf{107}, Princeton Univ.\ Press, Princeton, NJ, 1984. \url{https://doi.org/10.1515/9781400881772}
+
+\bibitem{Lus87a}
+G.~Lusztig, \emph{Cells in affine Weyl groups, II}, J.~Algebra \textbf{109} (1987), no.~2, 536--548. \url{https://doi.org/10.1016/0021-8693(87)90154-2}
+
+\bibitem{Lus87b}
+G.~Lusztig, \emph{Leading coefficients of character values of Hecke algebras}, Proc.\ Sympos.\ Pure Math.\ \textbf{47}, Part~2, Amer.\ Math.\ Soc., Providence, RI, 1987, pp.~235--262.
+
+\bibitem{Lus16}
+G.~Lusztig, \emph{An involution based left ideal in the Hecke algebra}, Represent.\ Theory \textbf{20} (2016), 172--186. \url{https://doi.org/10.1090/ert/483}
+
+\bibitem{Lus18}
+G.~Lusztig, \emph{Special representations of Weyl groups: A positivity property}, Adv.\ Math.\ \textbf{327} (2018), 161--172. \url{https://doi.org/10.1016/j.aim.2017.06.015}
+
+\bibitem{Lus19}
+G.~Lusztig, \emph{A new basis for the representation ring of a Weyl group}, Represent.\ Theory \textbf{23} (2019), 439--461. \url{https://doi.org/10.1090/ert/534}
+
+\bibitem{Lus20}
+G.~Lusztig, \emph{The Grothendieck group of unipotent representations: A new basis}, Represent.\ Theory \textbf{24} (2020), 178--209. \url{https://doi.org/10.1090/ert/542}
+
+\bibitem{Lus25}
+G.~Lusztig, \emph{Positivity for certain Weyl group representations}, preprint, arXiv:2510.21499 (v1, October 24, 2025; v2, January 16, 2026). \url{https://arxiv.org/abs/2510.21499}
+
+\bibitem{Lus26}
+G.~Lusztig, \emph{On the new bases attached to Weyl groups of exceptional type}, preprint, arXiv:2609.04089 (September 3, 2026). \url{https://arxiv.org/abs/2609.04089}
+
+\bibitem{Ost03}
+V.~Ostrik, \emph{Module categories, weak Hopf algebras and modular invariants}, Transform.\ Groups \textbf{8} (2003), no.~2, 177--206. \url{https://doi.org/10.1007/s00031-003-0515-6}
+
+\end{thebibliography}
+
+\end{document}
