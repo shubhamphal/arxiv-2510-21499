@@ -717,14 +717,22 @@ noncomputable def g2IrredBundle : Bool → Fin 5 → EquivBundle (Equiv.Perm (Fi
 lemma g2MidMap_mul (f g : AsymptoticHeckeG2) : (∑ c, ∑ r, asympMulG2 f g (.mid c r) • KGAlgebra.classOf (g2IrredBundle c r)) =
   (∑ b₁, ∑ k₁, f (.mid b₁ k₁) • KGAlgebra.classOf (g2IrredBundle b₁ k₁)) * (∑ b₂, ∑ k₂, g (.mid b₂ k₂) • KGAlgebra.classOf (g2IrredBundle b₂ k₂)) := sorry
 lemma g2MidMap_one : (∑ c, ∑ r, asympOneG2 (.mid c r) • KGAlgebra.classOf (g2IrredBundle c r)) = (1 : KGAlgebra (Equiv.Perm (Fin 3)) (Option (Fin 3))) := sorry
+theorem cmah_zero :
+    (∑ b : Bool, ∑ k : Fin 5, (0 : AsymptoticHeckeG2) (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)) = 0 :=
+  Finset.sum_eq_zero fun _ _ => Finset.sum_eq_zero fun _ _ => zero_smul _ _
+theorem cmah_add (f g : AsymptoticHeckeG2) :
+    (∑ b : Bool, ∑ k : Fin 5, (f + g) (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)) =
+      (∑ b : Bool, ∑ k : Fin 5, f (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)) +
+      (∑ b : Bool, ∑ k : Fin 5, g (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)) :=
+  (Finset.sum_congr rfl fun b _ => (Finset.sum_congr rfl fun k _ => add_smul (f (.mid b k)) (g (.mid b k)) _).trans
+    Finset.sum_add_distrib).trans Finset.sum_add_distrib
+theorem cmah_comm (c : ℂ) :
+    (∑ b : Bool, ∑ k : Fin 5, (algebraMap ℂ AsymptoticHeckeG2 c) (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)) =
+      algebraMap ℂ (KGAlgebra (Equiv.Perm (Fin 3)) (Option (Fin 3))) c :=
+  (Finset.sum_congr rfl fun b _ => (Finset.sum_congr rfl fun k _ => mul_smul c (asympOneG2 (.mid b k)) _).trans
+    Finset.smul_sum.symm).trans (Finset.smul_sum.symm.trans ((congrArg (c • ·) g2MidMap_one).trans (Algebra.algebraMap_eq_smul_one c).symm))
 noncomputable def cellMidAlgHomG2 : AsymptoticHeckeG2 →ₐ[ℂ] KGAlgebra (Equiv.Perm (Fin 3)) (Option (Fin 3)) where
-  toFun f := ∑ b : Bool, ∑ k : Fin 5, f (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)
-  map_one' := g2MidMap_one
-  map_mul' := g2MidMap_mul
-  map_zero' := Finset.sum_eq_zero fun _ _ => Finset.sum_eq_zero fun _ _ => zero_smul _ _
-  map_add' f g := (Finset.sum_congr rfl fun b _ => (Finset.sum_congr rfl fun k _ => add_smul (f (.mid b k)) (g (.mid b k)) _).trans Finset.sum_add_distrib).trans Finset.sum_add_distrib
-  commutes' c := (Finset.sum_congr rfl fun b _ => (Finset.sum_congr rfl fun k _ => mul_smul c (asympOneG2 (.mid b k)) _).trans Finset.smul_sum.symm).trans (Finset.smul_sum.symm.trans
-        ((congrArg (c • ·) g2MidMap_one).trans (Algebra.algebraMap_eq_smul_one c).symm))
+  toFun f := ∑ b : Bool, ∑ k : Fin 5, f (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k); map_one' := g2MidMap_one; map_mul' := g2MidMap_mul; map_zero' := cmah_zero; map_add' := cmah_add; commutes' := cmah_comm
 theorem asymptoticHeckeG2_equiv_KGAlgebra : Function.Bijective (fun a : AsymptoticHeckeG2 => (cellZeroAlgHomG2 a, cellMidAlgHomG2 a, cellTopAlgHomG2 a)) ∧ (∀ (b : Bool) (k : Fin 5),
   cellMidAlgHomG2 (tBasisG2 (.mid b k)) ∈ canonicalBasisSet (Equiv.Perm (Fin 3)) (Option (Fin 3))) ∧ cellMidAlgHomG2 '' {tBasisG2 (.mid b k) | (b : Bool) (k : Fin 5)} =
   canonicalBasisSet (Equiv.Perm (Fin 3)) (Option (Fin 3)) ∧ cellMidAlgHomG2 (tBasisG2 .one) = 0 ∧ cellMidAlgHomG2 (tBasisG2 .w0) = 0 := sorry

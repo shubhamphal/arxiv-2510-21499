@@ -20,7 +20,7 @@ integral positivity of all new modules and non-positivity of all three non-speci
 -/
 
 @[expose] public section
-
+set_option maxSynthPendingDepth 3
 namespace Arxiv251021499
 
 open scoped TensorProduct
@@ -2884,22 +2884,22 @@ lemma g2MidMap_one :
 
 /-- Middle-cell `ℂ`-algebra projection
 `J(W(G_2)) →ₐ[ℂ] ℂ ⊗_ℤ K_{S_3}(X_{G_2} × X_{G_2})` (`X_{G_2} = Option (Fin 3)`). -/
-noncomputable def cellMidAlgHomG2 :
-    AsymptoticHeckeG2 →ₐ[ℂ] KGAlgebra (Equiv.Perm (Fin 3)) (Option (Fin 3)) where
-  toFun f := ∑ b : Bool, ∑ k : Fin 5, f (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)
-  map_one' := g2MidMap_one
-  map_mul' := g2MidMap_mul
-  map_zero' := Finset.sum_eq_zero fun _ _ => Finset.sum_eq_zero fun _ _ => zero_smul _ _
-  map_add' f g :=
-    (Finset.sum_congr rfl fun b _ =>
-      (Finset.sum_congr rfl fun k _ => add_smul (f (.mid b k)) (g (.mid b k)) _).trans
-        Finset.sum_add_distrib).trans Finset.sum_add_distrib
-  commutes' c :=
-    (Finset.sum_congr rfl fun b _ =>
-      (Finset.sum_congr rfl fun k _ => mul_smul c (asympOneG2 (.mid b k)) _).trans
-        Finset.smul_sum.symm).trans
-      (Finset.smul_sum.symm.trans
-        ((congrArg (c • ·) g2MidMap_one).trans (Algebra.algebraMap_eq_smul_one c).symm))
+theorem cmah_zero :
+    (∑ b : Bool, ∑ k : Fin 5, (0 : AsymptoticHeckeG2) (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)) = 0 :=
+  Finset.sum_eq_zero fun _ _ => Finset.sum_eq_zero fun _ _ => zero_smul _ _
+theorem cmah_add (f g : AsymptoticHeckeG2) :
+    (∑ b : Bool, ∑ k : Fin 5, (f + g) (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)) =
+      (∑ b : Bool, ∑ k : Fin 5, f (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)) +
+      (∑ b : Bool, ∑ k : Fin 5, g (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)) :=
+  (Finset.sum_congr rfl fun b _ => (Finset.sum_congr rfl fun k _ => add_smul (f (.mid b k)) (g (.mid b k)) _).trans
+    Finset.sum_add_distrib).trans Finset.sum_add_distrib
+theorem cmah_comm (c : ℂ) :
+    (∑ b : Bool, ∑ k : Fin 5, (algebraMap ℂ AsymptoticHeckeG2 c) (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k)) =
+      algebraMap ℂ (KGAlgebra (Equiv.Perm (Fin 3)) (Option (Fin 3))) c :=
+  (Finset.sum_congr rfl fun b _ => (Finset.sum_congr rfl fun k _ => mul_smul c (asympOneG2 (.mid b k)) _).trans
+    Finset.smul_sum.symm).trans (Finset.smul_sum.symm.trans ((congrArg (c • ·) g2MidMap_one).trans (Algebra.algebraMap_eq_smul_one c).symm))
+noncomputable def cellMidAlgHomG2 : AsymptoticHeckeG2 →ₐ[ℂ] KGAlgebra (Equiv.Perm (Fin 3)) (Option (Fin 3)) where
+  toFun f := ∑ b : Bool, ∑ k : Fin 5, f (.mid b k) • KGAlgebra.classOf (g2IrredBundle b k); map_one' := g2MidMap_one; map_mul' := g2MidMap_mul; map_zero' := cmah_zero; map_add' := cmah_add; commutes' := cmah_comm
 
 /-- **Direct Unconditional Basis-Preserving Cell Isomorphism
 `J(W(G_2)) ≃ₐ[ℂ] ℂ × (ℂ ⊗_ℤ K_{S_3}(X_{G_2} × X_{G_2})) × ℂ`** (`X_{G_2} = Option (Fin 3)`),
