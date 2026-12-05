@@ -217,11 +217,8 @@ alignment:
       1.1), special/constructible/abelian/transport corollaries (Corollary 1.3), and all 43 exceptional
       Weyl-group cell pairs Theta_c plus alternating pairs (Theorem 1.4).
   - path: Challenge.lean
-    description: Root statement-only challenge module re-exporting Challenge.EquivariantKTheory and declaring
-      the Section 6 type-G_2 definitions and 62 theorem/lemma targets with sorry placeholders.
-  - path: Challenge/EquivariantKTheory.lean
-    description: Statement-only challenge submodule mirroring Arxiv251021499/EquivariantKTheory.lean with
-      the Sections 1-5 definitions and 31 theorem/lemma targets with sorry placeholders.
+    description: Standalone statement-only challenge module mirroring Arxiv251021499/EquivariantKTheory.lean
+      and Arxiv251021499.lean with all 93 theorem/lemma targets and sorry placeholders.
   - path: Solution.lean
     description: Solution wrapper module re-exporting Arxiv251021499 for comparator verification.
   definitions:

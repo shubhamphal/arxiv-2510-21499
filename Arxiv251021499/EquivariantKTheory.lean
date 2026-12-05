@@ -1232,7 +1232,7 @@ private lemma isotypic_end_equiv_and_trace {G : Type*} [Group G] [Fintype G] (U 
     intro g x
     simp only [ev, LinearMap.coe_mk, AddHom.coe_mk, map_sum]
     refine Finset.sum_congr rfl fun ρ _ => ?_
-    refine TensorProduct.induction_on (x ρ) (by simp) (fun f w => ?_) (fun a b ha hb => by
+    refine TensorProduct.inductionOn (x ρ) (fun f w => ?_) (fun a b ha hb => by
       simp [map_add, ha, hb])
     simp only [TensorProduct.map_tmul, LinearMap.id_apply, TensorProduct.lift.tmul,
       LinearMap.coe_mk, AddHom.coe_mk]
@@ -1348,7 +1348,7 @@ private lemma isotypic_end_equiv_and_trace {G : Type*} [Group G] [Fintype G] (U 
     rw [← hev_eq k x]
     simp only [ev, LinearMap.coe_mk, AddHom.coe_mk, map_sum]
     refine Finset.sum_congr rfl fun ρ _ => ?_
-    refine TensorProduct.induction_on (x ρ) (by simp) (fun f w => ?_) (fun a b ha hb => by
+    refine TensorProduct.inductionOn (x ρ) (fun f w => ?_) (fun a b ha hb => by
       simp [map_add, ha, hb])
     rfl
   have hΨ_inj : Function.Injective Ψ := by
@@ -3995,7 +3995,7 @@ private lemma kgConv_one_mul_and_mul_one {G X : Type} [Group G] [Fintype G] [Fin
               by_cases h : p.1 = y
               · cases h; rw [dif_pos rfl]; exact (eL p).symm_apply_apply (f p.1)
               · rw [dif_neg h]
-                exact TensorProduct.induction_on (f y) rfl
+                exact TensorProduct.inductionOn (f y)
                   (fun k _ => by
                     have hk : k = 0 := funext fun ⟨hp⟩ => False.elim (h hp)
                     rw [hk]; simp)
@@ -4014,7 +4014,7 @@ private lemma kgConv_one_mul_and_mul_one {G X : Type} [Group G] [Fintype G] [Fin
                 (V.transport g (y, p.2) q (Prod.ext hyq hp2)) (f y)) =
               V.transport g p q hpq (eL p (f p.1)) := by
             rintro _ rfl hyq
-            refine TensorProduct.induction_on (f p.1) (by simp only [map_zero])
+            refine TensorProduct.inductionOn (f p.1)
               (fun k v => ?_)
               (fun _ _ h₁ h₂ => by simp only [map_add, h₁, h₂])
             change k ⟨rfl⟩ • V.transport g (p.1, p.2) q _ v =
@@ -4042,7 +4042,7 @@ private lemma kgConv_one_mul_and_mul_one {G X : Type} [Group G] [Fintype G] [Fin
               by_cases h : p.2 = y
               · cases h; rw [dif_pos rfl]; exact (eR p).symm_apply_apply (f p.2)
               · rw [dif_neg h]
-                exact TensorProduct.induction_on (f y) rfl
+                exact TensorProduct.inductionOn (f y)
                   (fun _ k => by
                     have hk : k = 0 := funext fun ⟨hp⟩ => False.elim (h hp.symm)
                     rw [hk]; simp)
@@ -4062,7 +4062,7 @@ private lemma kgConv_one_mul_and_mul_one {G X : Type} [Group G] [Fintype G] [Fin
                 (f y)) =
               V.transport g p q hpq (eR p (f p.2)) := by
             rintro _ rfl hyq
-            refine TensorProduct.induction_on (f p.2) (by simp only [map_zero])
+            refine TensorProduct.inductionOn (f p.2)
               (fun v k => ?_)
               (fun _ _ h₁ h₂ => by simp only [map_add, h₁, h₂])
             change k ⟨rfl⟩ • V.transport g (p.1, p.2) q _ v =
@@ -4246,7 +4246,7 @@ noncomputable def kgTensorEquivFun (G Y : Type) [Group G] [Fintype G] [Fintype Y
     { toFun := fwdZ
       map_add' := fwdZ.map_add
       map_smul' := fun a t => by
-        refine TensorProduct.induction_on t (by simp) (fun c x => ?_) (fun u v hu hv => by
+        refine TensorProduct.inductionOn t (fun c x => ?_) (fun u v hu hv => by
           rw [smul_add, map_add, hu, hv, map_add, smul_add])
         funext b
         change (a * c) * (kgGroupEquivFun G Y x b : ℂ) =
@@ -4264,7 +4264,7 @@ noncomputable def kgTensorEquivFun (G Y : Type) [Group G] [Fintype G] [Fintype Y
     { toFun := fwd
       invFun := inv
       left_inv := fun t => by
-        refine TensorProduct.induction_on t (by simp) (fun c x => ?_)
+        refine TensorProduct.inductionOn t (fun c x => ?_)
           (fun u v hu hv => by simp only [map_add, hu, hv])
         have hx : x = ∑ b : IrredBundleClass G Y,
             (kgGroupEquivFun G Y x b) • KGGroup.classOf b.rep :=
@@ -4339,9 +4339,9 @@ private noncomputable def kgAlgebraLift {G X : Type} [Group G] [Fintype G] [Fint
         change (1 : ℂ) • φ 1 = 1
         rw [map_one, one_smul]
       map_mul' := fun t₁ t₂ => by
-        refine TensorProduct.induction_on t₁ (by simp) (fun c₁ r₁ => ?_)
+        refine TensorProduct.inductionOn t₁ (fun c₁ r₁ => ?_)
           (fun u₁ v₁ hu₁ hv₁ => by rw [add_mul, map_add, hu₁, hv₁, map_add, add_mul])
-        refine TensorProduct.induction_on t₂ (by simp) (fun c₂ r₂ => ?_)
+        refine TensorProduct.inductionOn t₂ (fun c₂ r₂ => ?_)
           (fun u₂ v₂ hu₂ hv₂ => by rw [mul_add, map_add, hu₂, hv₂, map_add, mul_add])
         rw [Algebra.TensorProduct.tmul_mul_tmul]
         change (c₁ * c₂) • φ (r₁ * r₂) = (c₁ • φ r₁) * (c₂ • φ r₂)
@@ -6352,7 +6352,7 @@ private lemma khConvAct_one_and_mul {G X : Type} [Group G] [Fintype G] [Fintype 
               by_cases h : x = y
               · cases h; rw [dif_pos rfl]; exact (eL x).symm_apply_apply (f x)
               · rw [dif_neg h]
-                exact TensorProduct.induction_on (f y) rfl
+                exact TensorProduct.inductionOn (f y)
                   (fun k _ => by
                     have hk : k = 0 := funext fun ⟨hp⟩ => False.elim (h hp)
                     rw [hk]; simp)
@@ -6538,27 +6538,27 @@ private noncomputable def khModuleAlgHom (G X : Type) [Group G] [Fintype G] [Fin
       { toFun := mZ
         map_add' := mZ.map_add
         map_smul' := fun c t =>
-          TensorProduct.induction_on t (by simp) (fun _ _ => rfl)
+          TensorProduct.inductionOn t (fun _ _ => rfl)
             (fun x y hx hy => by rw [smul_add, map_add, hx, hy, map_add, smul_add]) }
   have hlaw := khConvAct_one_and_mul (G := G) (X := X) H
   let rHom : KGRing G X →+* Module.End ℂ (TensorProduct ℤ ℂ (KGGroup ↥H X)) :=
     { toFun := fun r => liftEnd (khConvActHom G X H r)
       map_one' := LinearMap.ext fun t =>
-        TensorProduct.induction_on t (by simp)
+        TensorProduct.inductionOn t
           (fun c u => congrArg (c ⊗ₜ[ℤ] ·) (hlaw.1 u))
           (fun x y hx hy => by simp only [map_add, hx, hy])
       map_mul' := fun r₁ r₂ => LinearMap.ext fun t =>
-        TensorProduct.induction_on t (by simp)
+        TensorProduct.inductionOn t
           (fun c u => congrArg (c ⊗ₜ[ℤ] ·) (hlaw.2 r₁ r₂ u))
           (fun x y hx hy => by simp only [map_add, Module.End.mul_apply, hx, hy])
       map_zero' := LinearMap.ext fun t =>
-        TensorProduct.induction_on t (by simp)
+        TensorProduct.inductionOn t
           (fun c u => by
             have h0 : khConvActHom G X H 0 u = 0 := by rw [map_zero]; rfl
             exact (congrArg (c ⊗ₜ[ℤ] ·) h0).trans (TensorProduct.tmul_zero _ c))
           (fun x y hx hy => by rw [map_add, hx, hy]; simp)
       map_add' := fun r₁ r₂ => LinearMap.ext fun t =>
-        TensorProduct.induction_on t (by simp)
+        TensorProduct.inductionOn t
           (fun c u => by
             have ha : khConvActHom G X H (r₁ + r₂) u =
                 khConvActHom G X H r₁ u + khConvActHom G X H r₂ u := by rw [map_add]; rfl

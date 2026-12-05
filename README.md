@@ -12,7 +12,7 @@ Lean 4 formalization of universal nonnegative-integer positivity for G. Lusztig'
 
 - `Arxiv251021499/EquivariantKTheory.lean` -- equivariant K-theory convolution algebra, Artin-Wedderburn isomorphism, universal `Z_{>= 0}` positivity, abelian/transport corollaries, and all `43` exceptional cell pairs.
 - `Arxiv251021499.lean` -- root library module and complete direct Iwahori-Hecke, Kazhdan-Lusztig, and `J(W(G_2))` formalization for type `G_2`.
-- `Challenge.lean`, `Challenge/EquivariantKTheory.lean`, `Solution.lean`, `comparator.json` -- statement-only challenge module, solution wrapper, and comparator configuration for all `93` challenge theorems and supporting lemmas (including all `31` principal exported theorems).
+- `Challenge.lean`, `Solution.lean`, `comparator.json` -- statement-only challenge module, solution wrapper, and comparator configuration for all `93` challenge theorems and supporting lemmas (including all `31` principal exported theorems).
 - `paper/arxiv_2510_21499.tex`, `paper/arxiv_2510_21499.pdf` -- companion mathematical exposition.
 - `formalization.yaml` -- Palomar `v0.4` formalization metadata.
 
