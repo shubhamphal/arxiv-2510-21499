@@ -2000,7 +2000,7 @@ lemma cellTopProj_mul (a b : AsymptoticHeckeG2) :
   unfold asympMulG2; simp [weylG2_sum_split, gammaG2]
 
 /-- Cell projection `J(W(G_2)) →ₐ[ℂ] ℂ` onto `J_{c_0} = ℂ t_1` (`a = 0`, sign module `ε`). -/
-noncomputable def cellZeroAlgHomG2 : AsymptoticHeckeG2 →ₐ[ℂ] ℂ where
+noncomputable def cellZeroAlgHomG2 : @AlgHom ℂ AsymptoticHeckeG2 ℂ _ instRingAsympG2.toSemiring _ instAlgebraAsympG2 _ where
   toFun a := a .one
   map_one' := rfl
   map_mul' := cellZeroProj_mul
@@ -2009,7 +2009,7 @@ noncomputable def cellZeroAlgHomG2 : AsymptoticHeckeG2 →ₐ[ℂ] ℂ where
   commutes' := mul_one
 
 /-- Cell projection `J(W(G_2)) →ₐ[ℂ] ℂ` onto `J_{c_6} = ℂ t_{w_0}` (`a = 6`, trivial module `1`). -/
-noncomputable def cellTopAlgHomG2 : AsymptoticHeckeG2 →ₐ[ℂ] ℂ where
+noncomputable def cellTopAlgHomG2 : @AlgHom ℂ AsymptoticHeckeG2 ℂ _ instRingAsympG2.toSemiring _ instAlgebraAsympG2 _ where
   toFun a := a .w0
   map_one' := rfl
   map_mul' := cellTopProj_mul
@@ -2017,31 +2017,31 @@ noncomputable def cellTopAlgHomG2 : AsymptoticHeckeG2 →ₐ[ℂ] ℂ where
   map_add' _ _ := rfl
   commutes' := mul_one
 
-noncomputable def s3SignRep (K : Subgroup (Equiv.Perm (Fin 3))) : ComplexRep ↥K where
-  space := ℂ
-  instAddCommGroup := inferInstance
-  instModule := inferInstance
-  instFinite := inferInstance
-  rho :=
-    { toFun := fun g => ((Equiv.Perm.sign g.1 : ℤ) : ℂ) • LinearMap.id
-      map_one' := (congrArg (fun u : ℤˣ => ((u : ℤ) : ℂ) • (LinearMap.id : ℂ →ₗ[ℂ] ℂ))
-        Equiv.Perm.sign.map_one).trans
-        ((congrArg (· • (LinearMap.id : ℂ →ₗ[ℂ] ℂ)) Int.cast_one).trans (one_smul ℂ _))
-      map_mul' := fun g₁ g₂ =>
-        (congrArg (fun u : ℤˣ => ((u : ℤ) : ℂ) • (LinearMap.id : ℂ →ₗ[ℂ] ℂ))
-          (Equiv.Perm.sign.map_mul g₁.1 g₂.1)).trans
-          (LinearMap.ext fun z => (congrArg (· * z)
-            ((congrArg (Int.cast : ℤ → ℂ) (Units.val_mul _ _)).trans
-              (Int.cast_mul _ _))).trans (mul_assoc _ _ z)) }
+theorem s3Sign_one (K : Subgroup (Equiv.Perm (Fin 3))) :
+    ((Equiv.Perm.sign (1 : ↥K).1 : ℤ) : ℂ) • (LinearMap.id : ℂ →ₗ[ℂ] ℂ) = 1 :=
+  (congrArg (fun u : ℤˣ => ((u : ℤ) : ℂ) • (LinearMap.id : ℂ →ₗ[ℂ] ℂ)) Equiv.Perm.sign.map_one).trans
+    ((congrArg (· • (LinearMap.id : ℂ →ₗ[ℂ] ℂ)) Int.cast_one).trans (one_smul ℂ _))
+theorem s3Sign_mul (K : Subgroup (Equiv.Perm (Fin 3))) (g₁ g₂ : ↥K) :
+    ((Equiv.Perm.sign (g₁ * g₂).1 : ℤ) : ℂ) • (LinearMap.id : ℂ →ₗ[ℂ] ℂ) =
+      (((Equiv.Perm.sign g₁.1 : ℤ) : ℂ) • (LinearMap.id : ℂ →ₗ[ℂ] ℂ)) *
+      (((Equiv.Perm.sign g₂.1 : ℤ) : ℂ) • (LinearMap.id : ℂ →ₗ[ℂ] ℂ)) :=
+  (congrArg (fun u : ℤˣ => ((u : ℤ) : ℂ) • (LinearMap.id : ℂ →ₗ[ℂ] ℂ))
+    (Equiv.Perm.sign.map_mul g₁.1 g₂.1)).trans (LinearMap.ext fun z =>
+      (congrArg (· * z) ((congrArg (Int.cast : ℤ → ℂ) (Units.val_mul _ _)).trans (Int.cast_mul _ _))).trans
+        (mul_assoc _ _ z))
+noncomputable def s3SignRep (K : Subgroup (Equiv.Perm (Fin 3))) :
+    @ComplexRep ↥K (Subgroup.toGroup K) :=
+  @ComplexRep.mk ↥K (Subgroup.toGroup K) ℂ inferInstance inferInstance inferInstance
+    (@MonoidHom.mk ↥K (ℂ →ₗ[ℂ] ℂ) (Subgroup.toGroup K).toMulOneClass _ (@OneHom.mk ↥K (ℂ →ₗ[ℂ] ℂ) (Subgroup.toGroup K).toOne _ (fun g => ((Equiv.Perm.sign g.1 : ℤ) : ℂ) • LinearMap.id) (s3Sign_one K)) (s3Sign_mul K))
 
 def s3StdVec : Fin 3 → Fin 2 → ℂ | 0 => ![1, 0] | 1 => ![0, 1] | 2 => ![-1, -1]
 
-noncomputable def s3StdAct (σ : Equiv.Perm (Fin 3)) : (Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ) where
-  toFun v := v 0 • s3StdVec (σ 0) + v 1 • s3StdVec (σ 1)
-  map_add' u v := (congrArg₂ (· + ·) (add_smul (u 0) (v 0) _) (add_smul (u 1) (v 1) _)).trans
-    (add_add_add_comm _ _ _ _)
-  map_smul' c v := (congrArg₂ (· + ·) (mul_smul c (v 0) _) (mul_smul c (v 1) _)).trans
-    (smul_add c _ _).symm
+theorem s3StdAct_add (σ : Equiv.Perm (Fin 3)) (u v : Fin 2 → ℂ) :
+    (u + v) 0 • s3StdVec (σ 0) + (u + v) 1 • s3StdVec (σ 1) = (u 0 • s3StdVec (σ 0) + u 1 • s3StdVec (σ 1)) + (v 0 • s3StdVec (σ 0) + v 1 • s3StdVec (σ 1)) :=
+  (congrArg₂ (· + ·) (add_smul (u 0) (v 0) _) (add_smul (u 1) (v 1) _)).trans (add_add_add_comm _ _ _ _)
+theorem s3StdAct_smul (σ : Equiv.Perm (Fin 3)) (c : ℂ) (v : Fin 2 → ℂ) :
+    (c • v) 0 • s3StdVec (σ 0) + (c • v) 1 • s3StdVec (σ 1) = c • (v 0 • s3StdVec (σ 0) + v 1 • s3StdVec (σ 1)) := (congrArg₂ (· + ·) (mul_smul c (v 0) _) (mul_smul c (v 1) _)).trans (smul_add c _ _).symm
+noncomputable def s3StdAct (σ : Equiv.Perm (Fin 3)) : (Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ) where toFun v := v 0 • s3StdVec (σ 0) + v 1 • s3StdVec (σ 1); map_add' := s3StdAct_add σ; map_smul' := s3StdAct_smul σ
 
 lemma s3StdAct_one : s3StdAct 1 = LinearMap.id := LinearMap.ext fun v => funext fun i => by
   fin_cases i <;> simp [s3StdAct, s3StdVec]
@@ -2061,12 +2061,12 @@ lemma s3StdAct_mul (σ τ : Equiv.Perm (Fin 3)) :
   change _ = s3StdAct σ (v 0 • s3StdVec (τ 0) + v 1 • s3StdVec (τ 1))
   rw [map_add, map_smul, map_smul, hk, hk]; rfl
 
-noncomputable def s3StdRep (K : Subgroup (Equiv.Perm (Fin 3))) : ComplexRep ↥K where
-  space := Fin 2 → ℂ
-  instAddCommGroup := inferInstance
-  instModule := inferInstance
-  instFinite := inferInstance
-  rho := ⟨⟨fun g => s3StdAct g.1, s3StdAct_one⟩, fun g₁ g₂ => s3StdAct_mul g₁.1 g₂.1⟩
+noncomputable def s3StdRep (K : Subgroup (Equiv.Perm (Fin 3))) :
+    @ComplexRep ↥K (Subgroup.toGroup K) :=
+  @ComplexRep.mk ↥K (Subgroup.toGroup K) (Fin 2 → ℂ)
+    inferInstance inferInstance inferInstance
+    (@MonoidHom.mk ↥K ((Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ)) (Subgroup.toGroup K).toMulOneClass _
+      (@OneHom.mk ↥K ((Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ)) (Subgroup.toGroup K).toOne _ (fun g => s3StdAct g.1) s3StdAct_one) (fun g₁ g₂ => s3StdAct_mul g₁.1 g₂.1))
 
 private lemma oneDim_isIrred {K : Type*} [Group K] (ρ : K →* (ℂ →ₗ[ℂ] ℂ)) :
     (ComplexRep.mk ℂ inferInstance inferInstance inferInstance ρ).IsIrreducible := by
